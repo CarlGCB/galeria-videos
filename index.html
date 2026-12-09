@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis vídeos</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#EDF2F0; --surface:#FFFFFF; --ink:#10231F; --muted:#55706A;
+  --line:#CBD9D5; --accent:#0E7C66; --accent-ink:#FFFFFF;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0E1F24; --surface:#15303A; --ink:#E6F2EF; --muted:#93B0A9; --line:#24424C; --accent:#3FC1A5; --accent-ink:#06201A;}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:960px; margin:0 auto; padding:20px 16px 40px}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif; line-height:1.25}
+h1{font-size:1.5rem; margin:0} h2{font-size:1.2rem; margin:18px 0 10px} h3{font-size:1rem; margin:16px 0 8px}
+header{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between; margin-bottom:16px}
+.who{display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.9rem; color:var(--muted)}
+.btn{display:inline-block; padding:8px 14px; border-radius:8px; font:inherit; font-weight:600; cursor:pointer;
+  background:transparent; color:var(--ink); border:1px solid var(--line)}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+.link{background:none; border:0; padding:0; font:inherit; color:var(--accent); cursor:pointer; text-decoration:underline}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; max-width:420px}
+.card label{display:block; margin:10px 0; font-weight:600; font-size:.9rem}
+input[type=email],input[type=password],input:not([type]){display:block; width:100%; margin-top:4px; padding:9px 10px; font:inherit;
+  border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink)}
+hr{border:0; border-top:1px solid var(--line); margin:18px 0 0}
+.stage{background:#000; border-radius:10px; overflow:hidden; aspect-ratio:16/9; margin-bottom:6px}
+.stage iframe{width:100%; height:100%; border:0; display:block}
+#crumbs{margin:14px 0 10px}
+#acts{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+#folders,#vids{display:grid; gap:8px; margin-bottom:8px; grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.item{position:relative; display:flex; border:1px solid var(--line); border-radius:8px; background:var(--surface)}
+.item:hover{border-color:var(--accent)}
+.item .open{flex:1; text-align:left; padding:11px 14px; background:none; border:0; color:inherit; font:inherit; cursor:pointer}
+.item b{display:block; font-weight:600}
+.item span,.muted{color:var(--muted); font-size:.85rem}
+.item .x{background:none; border:0; color:var(--muted); cursor:pointer; padding:0 12px; font-size:1rem}
+.item .x:hover{color:var(--accent)}
+.urow{display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:10px 12px; margin-bottom:6px;
+  background:var(--surface); border:1px solid var(--line); border-radius:8px}
+.chk{display:flex; gap:6px; align-items:center; font-size:.9rem}
+code{font-size:1rem; font-weight:700}
+.error{padding:10px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--surface)}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Mis vídeos</h1>
+    <div class="who" id="who" hidden>
+      <span id="whoText"></span>
+      <button class="btn" id="bAdmin" hidden>Administrar</button>
+      <button class="btn out">Salir</button>
+    </div>
+  </header>
+
+  <section id="auth" class="card" hidden>
+    <h2 style="margin-top:0">Entrar</h2>
+    <label>Correo<input id="em" type="email" autocomplete="email"></label>
+    <label>Contraseña<input id="pw" type="password" autocomplete="current-password"></label>
+    <button id="bIn" class="btn pri">Entrar</button>
+    <hr>
+    <h2>¿Tienes una invitación?</h2>
+    <label>Código de invitación<input id="code" autocomplete="off"></label>
+    <button id="bUp" class="btn">Crear cuenta</button>
+  </section>
+
+  <section id="redeem" class="card" hidden>
+    <h2 style="margin-top:0">Falta tu invitación</h2>
+    <p class="muted">Tu cuenta existe, pero aún no tiene acceso. Escribe el código que te dio el administrador.</p>
+    <label>Código de invitación<input id="code2" autocomplete="off"></label>
+    <button id="bRed" class="btn pri">Activar acceso</button>
+    <button class="btn out">Salir</button>
+  </section>
+
+  <main id="app" hidden>
+    <div class="stage" id="stage" hidden></div>
+    <h2 id="vtitle" hidden style="margin-top:6px"></h2>
+    <nav id="crumbs"></nav>
+    <div id="acts"></div>
+    <div id="folders"></div>
+    <div id="vids"></div>
+    <p id="empty" class="muted" hidden>Esta carpeta está vacía.</p>
+  </main>
+
+  <section id="admin" hidden>
+    <button id="bBack" class="btn">← Volver</button>
+    <h2>Personas con acceso</h2>
+    <div id="users"></div>
+    <h2>Invitar a alguien</h2>
+    <div class="urow">
+      <label class="chk"><input id="iF" type="checkbox">Crear carpetas</label>
+      <label class="chk"><input id="iV" type="checkbox">Añadir vídeos</label>
+      <button id="bInv" class="btn pri">Crear invitación</button>
+    </div>
+    <h3>Invitaciones sin usar</h3>
+    <div id="invList"></div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ► EDITA AQUÍ con los datos de tu proyecto de Supabase (Project Settings → API)
+const SUPABASE_URL = "https://qwuaojaxwedwxifusphr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_eS8LrDKJhO0TI_Byy85_hA_YLoc5Hl5";
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s);
+const h = (t, a = {}, ...c) => {
+  const e = document.createElement(t);
+  for (const k in a){
+    if (k === "on"){ for (const ev in a.on) e.addEventListener(ev, a.on[ev]); }
+    else if (k === "class") e.className = a[k];
+    else if (k in e) e[k] = a[k];
+    else e.setAttribute(k, a[k]);
+  }
+  e.append(...c); return e;
+};
+const fail = e => alert("Error: " + (e.message || e));
+const SCREENS = ["auth","redeem","app","admin"];
+function show(id){
+  SCREENS.forEach(s => $("#"+s).hidden = s !== id);
+  $("#who").hidden = !(id === "app" || id === "admin");
+}
+
+let me = null, folders = [], videos = [], cur = null;
+const byId = id => folders.find(f => f.id === id);
+
+async function loadData(){
+  const [f, v] = await Promise.all([
+    sb.from("folders").select("*").order("name"),
+    sb.from("videos").select("*").order("title")
+  ]);
+  if (f.error || v.error) return fail(f.error || v.error);
+  folders = f.data; videos = v.data;
+}
+
+function parse(u){
+  let m;
+  if (/youtu/.test(u) && (m = u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/)))
+    return "https://www.youtube.com/embed/" + m[1] + "?rel=0&playsinline=1";
+  if (/drive\.google/.test(u) && (m = u.match(/\/d\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/)))
+    return "https://drive.google.com/file/d/" + m[1] + "/preview";
+  return null;
+}
+function play(v){
+  const src = parse(v.url), st = $("#stage");
+  if (!src) return alert("El enlace de este vídeo no es válido.");
+  st.replaceChildren(h("iframe", { src, allow:"autoplay; fullscreen; picture-in-picture", allowFullscreen:true }));
+  st.hidden = false;
+  $("#vtitle").textContent = v.title; $("#vtitle").hidden = false;
+  st.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+const canDel = x => me.is_admin || x.created_by === me.id;
+function row(title, kind, open, del){
+  return h("div", { class:"item" },
+    h("button", { class:"open", on:{ click:open } }, h("b", {}, title), h("span", {}, kind)),
+    del ? h("button", { class:"x", title:"Borrar", "aria-label":"Borrar", on:{ click:del } }, "✕") : "");
+}
+function go(id){ cur = id; render(); }
+
+function render(){
+  const cr = $("#crumbs");
+  cr.replaceChildren(h("button", { class:"link", on:{ click:() => go(null) } }, "Inicio"));
+  const path = [];
+  for (let f = byId(cur); f; f = byId(f.parent_id)) path.unshift(f);
+  path.forEach(f => cr.append(" / ", h("button", { class:"link", on:{ click:() => go(f.id) } }, f.name)));
+  const acts = $("#acts"); acts.replaceChildren();
+  if (me.is_admin || me.can_folders) acts.append(h("button", { class:"btn", on:{ click:newFolder } }, "+ Nueva carpeta"));
+  if (me.is_admin || me.can_videos) acts.append(h("button", { class:"btn", on:{ click:addVideo } }, "+ Añadir vídeo"));
+  const fs = folders.filter(f => f.parent_id === cur), vs = videos.filter(v => v.folder_id === cur);
+  $("#folders").replaceChildren(...fs.map(f => row(f.name, "Carpeta", () => go(f.id), canDel(f) && (() => delFolder(f)))));
+  $("#vids").replaceChildren(...vs.map(v => row(v.title, "Vídeo", () => play(v), canDel(v) && (() => delVideo(v)))));
+  $("#empty").hidden = fs.length + vs.length > 0;
+}
+
+async function newFolder(){
+  const name = (prompt("Nombre de la carpeta") || "").trim(); if (!name) return;
+  const { data, error } = await sb.from("folders").insert({ name, parent_id:cur }).select().single();
+  if (error) return fail(error);
+  folders.push(data); render();
+}
+async function addVideo(){
+  const title = (prompt("Título del vídeo") || "").trim(); if (!title) return;
+  const url = (prompt("Enlace de YouTube o Google Drive") || "").trim();
+  if (!parse(url)) return alert("Ese enlace no es de YouTube ni de Google Drive.");
+  const { data, error } = await sb.from("videos").insert({ title, url, folder_id:cur }).select().single();
+  if (error) return fail(error);
+  videos.push(data); render();
+}
+async function delFolder(f){
+  if (!confirm("¿Borrar «" + f.name + "» y todo lo que contiene?")) return;
+  const { error } = await sb.from("folders").delete().eq("id", f.id);
+  if (error) return fail(error);
+  await loadData(); render();
+}
+async function delVideo(v){
+  if (!confirm("¿Borrar «" + v.title + "»?")) return;
+  const { error } = await sb.from("videos").delete().eq("id", v.id);
+  if (error) return fail(error);
+  videos = videos.filter(x => x.id !== v.id); render();
+}
+
+async function openAdmin(){
+  const [p, i] = await Promise.all([
+    sb.from("profiles").select("*").order("email"),
+    sb.from("invites").select("*").is("used_by", null).order("created_at")
+  ]);
+  if (p.error || i.error) return fail(p.error || i.error);
+  $("#users").replaceChildren(...p.data.map(u => {
+    const self = u.id === me.id;
+    const chk = (col, label, dis) => h("label", { class:"chk" },
+      h("input", { type:"checkbox", checked:u[col], disabled:dis, on:{ change: async e => {
+        const { error } = await sb.from("profiles").update({ [col]: e.target.checked }).eq("id", u.id);
+        if (error){ fail(error); e.target.checked = !e.target.checked; }
+      } } }), label);
+    return h("div", { class:"urow" },
+      h("b", {}, u.email + (self ? " (tú)" : "")),
+      chk("can_folders", "Crear carpetas"), chk("can_videos", "Añadir vídeos"), chk("is_admin", "Administrador", self),
+      self ? "" : h("button", { class:"btn", on:{ click: async () => {
+        if (!confirm("¿Quitar el acceso a " + u.email + "?")) return;
+        const { error } = await sb.from("profiles").delete().eq("id", u.id);
+        if (error) return fail(error);
+        openAdmin();
+      } } }, "Quitar acceso"));
+  }));
+  $("#invList").replaceChildren(...i.data.map(v => h("div", { class:"urow" },
+    h("code", {}, v.code),
+    h("span", { class:"muted" }, [v.can_folders && "carpetas", v.can_videos && "vídeos"].filter(Boolean).join(" + ") || "solo ver"),
+    h("button", { class:"btn", on:{ click: async () => { await sb.from("invites").delete().eq("code", v.code); openAdmin(); } } }, "Borrar"))));
+  show("admin");
+}
+
+$("#bInv").onclick = async () => {
+  const { data, error } = await sb.from("invites")
+    .insert({ can_folders:$("#iF").checked, can_videos:$("#iV").checked }).select().single();
+  if (error) return fail(error);
+  alert("Código de invitación: " + data.code + "\n\nDáselo a la persona junto con la dirección de esta web. Sirve una sola vez.");
+  openAdmin();
+};
+$("#bIn").onclick = async () => {
+  const { error } = await sb.auth.signInWithPassword({ email:$("#em").value.trim(), password:$("#pw").value });
+  if (error) return fail(error);
+  boot();
+};
+$("#bUp").onclick = async () => {
+  const { data, error } = await sb.auth.signUp({ email:$("#em").value.trim(), password:$("#pw").value });
+  if (error) return fail(error);
+  if (!data.session) return alert("Te hemos enviado un correo para confirmar la cuenta. Confírmala y vuelve a entrar.");
+  const code = $("#code").value.trim();
+  if (code){
+    const { error:e2 } = await sb.rpc("redeem_invite", { invite_code:code });
+    if (e2) alert("Cuenta creada, pero el código no es válido: " + e2.message);
+  }
+  boot();
+};
+$("#bRed").onclick = async () => {
+  const { error } = await sb.rpc("redeem_invite", { invite_code:$("#code2").value.trim() });
+  if (error) return fail(error);
+  boot();
+};
+document.querySelectorAll(".out").forEach(b => b.onclick = async () => { await sb.auth.signOut(); me = null; boot(); });
+$("#bAdmin").onclick = openAdmin;
+$("#bBack").onclick = () => show("app");
+
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return show("auth");
+  const { data:p, error } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+  if (error) return fail(error);
+  if (!p) return show("redeem");
+  me = p;
+  await loadData();
+  const perms = [me.can_folders && "crear carpetas", me.can_videos && "añadir vídeos"].filter(Boolean).join(", ");
+  $("#whoText").textContent = me.email + " · " + (me.is_admin ? "Administrador" : perms || "solo ver");
+  $("#bAdmin").hidden = !me.is_admin;
+  cur = null; render(); show("app");
+}
+
+if (SUPABASE_URL.includes("TU-PROYECTO"))
+  document.querySelector(".wrap").prepend(h("p", { class:"error" }, "Falta configurar Supabase: edita SUPABASE_URL y SUPABASE_KEY en index.html."));
+boot();
+</script>
+</body>
+</html>
