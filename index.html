@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mis vídeos</title>
+<meta name="theme-color" content="#141414">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Mis vídeos</h1>
+    <h1 class="logo">MIS VÍDEOS</h1>
     <div class="who" id="who" hidden>
       <span id="whoText"></span>
       <button class="btn" id="bAdmin" hidden>Administrar</button>
@@ -17,8 +21,8 @@
     </div>
   </header>
 
-  <section id="auth" class="card" hidden>
-    <h2 style="margin-top:0">Entrar</h2>
+  <section id="auth" class="card gate" hidden>
+    <h2>Iniciar sesión</h2>
     <label>Correo<input id="em" type="email" autocomplete="email"></label>
     <label>Contraseña<input id="pw" type="password" autocomplete="current-password"></label>
     <button id="bIn" class="btn pri">Entrar</button>
@@ -28,8 +32,8 @@
     <button id="bUp" class="btn">Crear cuenta</button>
   </section>
 
-  <section id="redeem" class="card" hidden>
-    <h2 style="margin-top:0">Falta tu invitación</h2>
+  <section id="redeem" class="card gate" hidden>
+    <h2>Falta tu invitación</h2>
     <p class="muted">Tu cuenta existe, pero aún no tiene acceso. Escribe el código que te dio el administrador.</p>
     <label>Código de invitación<input id="code2" autocomplete="off"></label>
     <button id="bRed" class="btn pri">Activar acceso</button>
@@ -37,14 +41,24 @@
   </section>
 
   <main id="app" hidden>
+    <section id="hero" class="hero" hidden></section>
     <div class="stage" id="stage" hidden></div>
-    <h2 id="vtitle" hidden style="margin-top:6px"></h2>
-    <a id="vopen" class="btn" href="#" target="_blank" rel="noopener" hidden style="margin-bottom:6px"></a>
-    <nav id="crumbs"></nav>
-    <div id="acts"></div>
-    <div id="folders"></div>
-    <div id="vids"></div>
-    <p id="empty" class="muted" hidden>Esta carpeta está vacía.</p>
+    <div id="pinfo" class="pinfo" hidden>
+      <h2 id="vtitle"></h2>
+      <div class="prow">
+        <a id="vopen" class="btn" href="#" target="_blank" rel="noopener"></a>
+        <button id="bClose" class="btn">✕ Cerrar</button>
+      </div>
+    </div>
+    <div class="content">
+      <nav id="crumbs"></nav>
+      <div id="acts"></div>
+      <h3 class="rt" id="tFolders" hidden>Carpetas</h3>
+      <div id="folders" class="cards"></div>
+      <h3 class="rt" id="tVids" hidden>Vídeos</h3>
+      <div id="vids" class="cards"></div>
+      <p id="empty" class="muted" hidden>Esta carpeta está vacía.</p>
+    </div>
   </main>
 
   <section id="admin" hidden>
