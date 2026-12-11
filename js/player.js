@@ -26,6 +26,8 @@ function play(v){
   if (!src) return alert("El enlace de este vídeo no es válido.");
   st.replaceChildren(h("iframe", { src, allow:"autoplay; fullscreen; picture-in-picture", allowFullscreen:true }));
   st.hidden = false; $("#hero").hidden = true; $("#pinfo").hidden = false;
+  clearInterval(heroTimer);
+  const g = $("#glow"); g.style.setProperty("--g", 'url("' + thumb(v.url) + '")'); g.hidden = false;
   $("#vtitle").textContent = v.title;
   const o = $("#vopen");
   o.href = v.url; o.textContent = /youtu/.test(v.url) ? "Abrir en YouTube" : "Abrir en Drive";
@@ -33,7 +35,7 @@ function play(v){
 }
 function closePlayer(){
   $("#stage").replaceChildren();
-  $("#stage").hidden = true; $("#pinfo").hidden = true;
+  $("#stage").hidden = true; $("#pinfo").hidden = true; $("#glow").hidden = true;
   render();
 }
 $("#bClose").onclick = closePlayer;
