@@ -33,6 +33,10 @@ input[type=email],input[type=password],input:not([type]){display:block; width:10
 hr{border:0; border-top:1px solid var(--line); margin:18px 0 0}
 .stage{background:#000; border-radius:10px; overflow:hidden; aspect-ratio:16/9; margin-bottom:6px}
 .stage iframe{width:100%; height:100%; border:0; display:block}
+@media (max-width:700px) and (orientation:portrait){
+  .wrap{padding-top:12px}
+  .stage{position:sticky; top:0; z-index:5; margin:0 -16px 6px; border-radius:0}
+}
 #crumbs{margin:14px 0 10px}
 #acts{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
 #folders,#vids{display:grid; gap:8px; margin-bottom:8px; grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
@@ -85,6 +89,7 @@ code{font-size:1rem; font-weight:700}
   <main id="app" hidden>
     <div class="stage" id="stage" hidden></div>
     <h2 id="vtitle" hidden style="margin-top:6px"></h2>
+    <a id="vopen" class="btn" href="#" target="_blank" rel="noopener" hidden style="margin-bottom:6px"></a>
     <nav id="crumbs"></nav>
     <div id="acts"></div>
     <div id="folders"></div>
@@ -158,6 +163,8 @@ function play(v){
   st.replaceChildren(h("iframe", { src, allow:"autoplay; fullscreen; picture-in-picture", allowFullscreen:true }));
   st.hidden = false;
   $("#vtitle").textContent = v.title; $("#vtitle").hidden = false;
+  const o = $("#vopen");
+  o.href = v.url; o.textContent = /youtu/.test(v.url) ? "Abrir en YouTube" : "Abrir en Drive"; o.hidden = false;
   st.scrollIntoView({ behavior:"smooth", block:"start" });
 }
 
