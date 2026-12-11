@@ -21,16 +21,23 @@ function thumb(u, big){
     ? "https://img.youtube.com/vi/" + p.id + "/" + (big ? "maxresdefault" : "mqdefault") + ".jpg"
     : "https://drive.google.com/thumbnail?id=" + p.id + "&sz=w" + (big ? 1280 : 480);
 }
+// Enlace de descarga: solo existe para archivos de Drive (YouTube no permite descargar)
+function dlUrl(u){
+  const p = ids(u);
+  return p && p.kind === "drive" ? "https://drive.google.com/uc?export=download&id=" + p.id : "";
+}
 function play(v){
   const src = parse(v.url), st = $("#stage");
   if (!src) return alert("El enlace de este vídeo no es válido.");
   st.replaceChildren(h("iframe", { src, allow:"autoplay; fullscreen; picture-in-picture", allowFullscreen:true }));
   st.hidden = false; $("#hero").hidden = true; $("#pinfo").hidden = false;
   clearInterval(heroTimer);
-  const g = $("#glow"); g.style.setProperty("--g", 'url("' + thumb(v.url) + '")'); g.hidden = false;
+  const g = $("#glow"); g.style.setProperty("--g", 'url("' + coverOf(v) + '")'); g.hidden = false;
   $("#vtitle").textContent = v.title;
   const o = $("#vopen");
   o.href = v.url; o.textContent = /youtu/.test(v.url) ? "Abrir en YouTube" : "Abrir en Drive";
+  const d = $("#vdl"), du = dlUrl(v.url);
+  d.hidden = !du; if (du) d.href = du;
   st.scrollIntoView({ behavior:"smooth", block:"start" });
 }
 function closePlayer(){
@@ -39,3 +46,6 @@ function closePlayer(){
   render();
 }
 $("#bClose").onclick = closePlayer;
+
+// Portada propia si existe; si no, miniatura de YouTube/Drive
+const coverOf = (v, big) => v.cover || thumb(v.url, big);

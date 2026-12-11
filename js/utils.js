@@ -11,8 +11,14 @@ const h = (t, a = {}, ...c) => {
   e.append(...c); return e;
 };
 const fail = e => alert("Error: " + (e.message || e));
-const SCREENS = ["auth","redeem","app","admin"];
+const SCREENS = ["choose","auth","noacc","app","admin"];
 function show(id){
   SCREENS.forEach(s => $("#"+s).hidden = s !== id);
   $("#who").hidden = !(id === "app" || id === "admin");
 }
+
+// "juan" -> juan@galeria.local (Supabase necesita un correo); si ya es un correo, se deja tal cual
+const toEmail = s => {
+  s = s.trim().toLowerCase();
+  return s.includes("@") ? s : s.replace(/[^a-z0-9._-]/g, "") + "@galeria.local";
+};

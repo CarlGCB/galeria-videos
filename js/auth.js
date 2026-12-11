@@ -1,43 +1,43 @@
-// Entrar, registrarse, canjear invitación, salir y arranque de la web.
+// Elegir acceso (administrador o usuario), entrar, salir y arranque de la web.
+let mode = "user", wantAdmin = false;
+
+document.querySelectorAll(".path").forEach(b => b.onclick = () => {
+  mode = b.dataset.mode;
+  $("#authTitle").textContent = mode === "admin" ? "Administrador" : "Usuario";
+  show("auth"); $("#em").focus();
+});
+$("#bBackC").onclick = () => show("choose");
+
 $("#bIn").onclick = async () => {
-  const { error } = await sb.auth.signInWithPassword({ email:$("#em").value.trim(), password:$("#pw").value });
-  if (error) return fail(error);
-  boot();
-};
-$("#bUp").onclick = async () => {
-  const { data, error } = await sb.auth.signUp({ email:$("#em").value.trim(), password:$("#pw").value });
-  if (error) return fail(error);
-  if (!data.session) return alert("Te hemos enviado un correo para confirmar la cuenta. Confírmala y vuelve a entrar.");
-  const code = $("#code").value.trim();
-  if (code){
-    const { error:e2 } = await sb.rpc("redeem_invite", { invite_code:code });
-    if (e2) alert("Cuenta creada, pero el código no es válido: " + e2.message);
-  }
-  boot();
-};
-$("#bRed").onclick = async () => {
-  const { error } = await sb.rpc("redeem_invite", { invite_code:$("#code2").value.trim() });
-  if (error) return fail(error);
+  const { error } = await sb.auth.signInWithPassword({ email:toEmail($("#em").value), password:$("#pw").value });
+  if (error) return fail(error.message === "Invalid login credentials" ? "Usuario o contraseña incorrectos." : error);
+  $("#pw").value = "";
+  wantAdmin = mode === "admin";
   boot();
 };
 document.querySelectorAll(".out").forEach(b => b.onclick = async () => { await sb.auth.signOut(); me = null; boot(); });
-$("#bAdmin").onclick = openAdmin;
-$("#bBack").onclick = () => show("app");
 
 async function boot(){
   const { data:{ session } } = await sb.auth.getSession();
-  if (!session) return show("auth");
+  if (!session) return show("choose");
   const { data:p, error } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
   if (error) return fail(error);
-  if (!p) return show("redeem");
+  if (!p) return show("noacc");
+  if (wantAdmin && !p.is_admin){
+    wantAdmin = false;
+    await sb.auth.signOut();
+    alert("Esta cuenta no es de administrador. Entra por «Usuario».");
+    return show("choose");
+  }
+  wantAdmin = false;
   me = p;
   await loadData();
-  const perms = [me.can_folders && "crear carpetas", me.can_videos && "añadir vídeos"].filter(Boolean).join(", ");
-  $("#whoText").textContent = me.email + " · " + (me.is_admin ? "Administrador" : perms || "solo ver");
+  $("#whoText").textContent = (me.username || me.email) + " · " + (me.is_admin ? "Administrador" : "Usuario");
   $("#bAdmin").hidden = !me.is_admin;
-  cur = null; render(); show("app");
+  cur = null; q = ""; $("#q").value = "";
+  render(); show("app");
 }
 
 if (SUPABASE_URL.includes("TU-PROYECTO"))
-  document.querySelector(".wrap").prepend(h("p", { class:"error" }, "Falta configurar Supabase: edita SUPABASE_URL y SUPABASE_KEY en index.html."));
+  document.querySelector(".wrap").prepend(h("p", { class:"error" }, "Falta configurar Supabase: edita js/config.js."));
 boot();

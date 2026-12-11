@@ -164,3 +164,44 @@ code{font-size:1rem; font-weight:700; letter-spacing:.06em}
   .cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:22px 10px}
   .hero{min-height:58vh}
 }
+
+/* ── Botón de descarga en cada tarjeta ── */
+.dl{
+  position:absolute; z-index:4; top:8px; left:8px; width:28px; height:28px; display:grid; place-items:center;
+  border-radius:50%; background:#000b; color:#fff; text-decoration:none; font-weight:700; opacity:0;
+  transition:opacity .2s, background .2s;
+}
+.card:hover .dl,.dl:focus-visible{opacity:1}
+.dl:hover{background:var(--red)}
+@media (hover:none){.dl{opacity:1}}
+
+/* ── Elegir acceso ── */
+.choose{max-width:760px; margin:18vh auto 0; padding:0 20px; text-align:center; animation:rise .6s var(--ease) both}
+.choose h2{font:400 clamp(2.2rem,7vw,3.4rem)/1 "Bebas Neue",Impact,sans-serif; letter-spacing:.03em; margin-bottom:28px}
+.paths{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.path{
+  padding:36px 24px; border:1px solid var(--line); border-radius:18px; color:#fff; cursor:pointer; font:inherit;
+  background:#14141a8c; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  transition:transform .25s var(--ease), border-color .25s, box-shadow .25s;
+}
+.path:hover{transform:translateY(-6px); border-color:#fff; box-shadow:0 20px 50px #000a,0 0 40px #e5091440}
+.path b{display:block; font:400 2.1rem/1 "Bebas Neue",Impact,sans-serif; letter-spacing:.05em; margin-bottom:8px}
+.path span{color:var(--muted); font-size:.9rem}
+.gate .btn+.btn{margin-top:10px}
+
+/* ── Buscador, edición y formularios ── */
+input[type=search]{
+  width:210px; margin:0; padding:8px 14px; font:inherit; color:#fff; background:#ffffff12;
+  border:1px solid var(--line); border-radius:999px;
+}
+input[type=search]:focus{outline:none; border-color:#fff}
+.x.ed{right:44px}
+.urow input{width:auto; flex:1 1 180px; margin:0}
+dialog{width:min(480px,92vw); padding:24px; color:#fff; background:#16161af2; border:1px solid var(--line); border-radius:16px}
+dialog::backdrop{background:#000a; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
+dialog h3{font-size:1.3rem; margin-bottom:6px}
+dialog label{display:block; margin:12px 0; font-size:.85rem; color:var(--muted)}
+dialog input,dialog select{display:block; width:100%; margin-top:6px; padding:11px 12px; font:inherit; color:#fff;
+  background:#ffffff12; border:1px solid var(--line); border-radius:10px}
+dialog option{background:#16161a}
+dialog .prow{justify-content:flex-end; margin-top:18px}

@@ -1,38 +1,45 @@
-// Panel de administración: personas con acceso e invitaciones.
+// Panel de administración: crear usuarios, cambiar contraseñas y eliminar usuarios.
+async function callAdmin(body){
+  const { data, error } = await sb.functions.invoke("admin-users", { body });
+  if (error){
+    let m = error.message;
+    try { m = (await error.context.json()).error || m; } catch (e){}
+    throw new Error(m);
+  }
+  return data;
+}
+
 async function openAdmin(){
-  const [p, i] = await Promise.all([
-    sb.from("profiles").select("*").order("email"),
-    sb.from("invites").select("*").is("used_by", null).order("created_at")
-  ]);
-  if (p.error || i.error) return fail(p.error || i.error);
-  $("#users").replaceChildren(...p.data.map(u => {
-    const self = u.id === me.id;
-    const chk = (col, label, dis) => h("label", { class:"chk" },
-      h("input", { type:"checkbox", checked:u[col], disabled:dis, on:{ change: async e => {
-        const { error } = await sb.from("profiles").update({ [col]: e.target.checked }).eq("id", u.id);
-        if (error){ fail(error); e.target.checked = !e.target.checked; }
-      } } }), label);
+  const { data, error } = await sb.from("profiles").select("*").order("email");
+  if (error) return fail(error);
+  $("#users").replaceChildren(...data.map(u => {
+    const self = u.id === me.id, name = u.username || u.email;
     return h("div", { class:"urow" },
-      h("b", {}, u.email + (self ? " (tú)" : "")),
-      chk("can_folders", "Crear carpetas"), chk("can_videos", "Añadir vídeos"), chk("is_admin", "Administrador", self),
+      h("b", {}, name + (self ? " (tú)" : "")),
+      u.is_admin ? h("span", { class:"muted" }, "Administrador") : "",
+      h("button", { class:"btn", on:{ click: async () => {
+        const p = prompt("Nueva contraseña para " + name + " (mínimo 6 caracteres)");
+        if (!p) return;
+        try { await callAdmin({ action:"setPassword", id:u.id, password:p }); alert("Contraseña cambiada."); }
+        catch (e){ fail(e); }
+      } } }, "Cambiar contraseña"),
       self ? "" : h("button", { class:"btn", on:{ click: async () => {
-        if (!confirm("¿Quitar el acceso a " + u.email + "?")) return;
-        const { error } = await sb.from("profiles").delete().eq("id", u.id);
-        if (error) return fail(error);
-        openAdmin();
-      } } }, "Quitar acceso"));
+        if (!confirm("¿Eliminar a " + name + "? No podrá volver a entrar.")) return;
+        try { await callAdmin({ action:"delete", id:u.id }); openAdmin(); } catch (e){ fail(e); }
+      } } }, "Eliminar"));
   }));
-  $("#invList").replaceChildren(...i.data.map(v => h("div", { class:"urow" },
-    h("code", {}, v.code),
-    h("span", { class:"muted" }, [v.can_folders && "carpetas", v.can_videos && "vídeos"].filter(Boolean).join(" + ") || "solo ver"),
-    h("button", { class:"btn", on:{ click: async () => { await sb.from("invites").delete().eq("code", v.code); openAdmin(); } } }, "Borrar"))));
   show("admin");
 }
 
-$("#bInv").onclick = async () => {
-  const { data, error } = await sb.from("invites")
-    .insert({ can_folders:$("#iF").checked, can_videos:$("#iV").checked }).select().single();
-  if (error) return fail(error);
-  alert("Código de invitación: " + data.code + "\n\nDáselo a la persona junto con la dirección de esta web. Sirve una sola vez.");
-  openAdmin();
+$("#bNew").onclick = async () => {
+  const raw = $("#nu").value.trim(), password = $("#np").value;
+  if (!raw || password.length < 6) return alert("Escribe un usuario o correo y una contraseña de al menos 6 caracteres.");
+  try {
+    await callAdmin({ action:"create", email:toEmail(raw), username:raw, password });
+    $("#nu").value = ""; $("#np").value = "";
+    alert("Usuario creado. Entrará por «Usuario» con esos datos.");
+    openAdmin();
+  } catch (e){ fail(e); }
 };
+$("#bAdmin").onclick = openAdmin;
+$("#bBack").onclick = () => show("app");
