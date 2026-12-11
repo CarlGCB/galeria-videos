@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis vídeos</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Mis vídeos</h1>
+    <div class="who" id="who" hidden>
+      <span id="whoText"></span>
+      <button class="btn" id="bAdmin" hidden>Administrar</button>
+      <button class="btn out">Salir</button>
+    </div>
+  </header>
+
+  <section id="auth" class="card" hidden>
+    <h2 style="margin-top:0">Entrar</h2>
+    <label>Correo<input id="em" type="email" autocomplete="email"></label>
+    <label>Contraseña<input id="pw" type="password" autocomplete="current-password"></label>
+    <button id="bIn" class="btn pri">Entrar</button>
+    <hr>
+    <h2>¿Tienes una invitación?</h2>
+    <label>Código de invitación<input id="code" autocomplete="off"></label>
+    <button id="bUp" class="btn">Crear cuenta</button>
+  </section>
+
+  <section id="redeem" class="card" hidden>
+    <h2 style="margin-top:0">Falta tu invitación</h2>
+    <p class="muted">Tu cuenta existe, pero aún no tiene acceso. Escribe el código que te dio el administrador.</p>
+    <label>Código de invitación<input id="code2" autocomplete="off"></label>
+    <button id="bRed" class="btn pri">Activar acceso</button>
+    <button class="btn out">Salir</button>
+  </section>
+
+  <main id="app" hidden>
+    <div class="stage" id="stage" hidden></div>
+    <h2 id="vtitle" hidden style="margin-top:6px"></h2>
+    <a id="vopen" class="btn" href="#" target="_blank" rel="noopener" hidden style="margin-bottom:6px"></a>
+    <nav id="crumbs"></nav>
+    <div id="acts"></div>
+    <div id="folders"></div>
+    <div id="vids"></div>
+    <p id="empty" class="muted" hidden>Esta carpeta está vacía.</p>
+  </main>
+
+  <section id="admin" hidden>
+    <button id="bBack" class="btn">← Volver</button>
+    <h2>Personas con acceso</h2>
+    <div id="users"></div>
+    <h2>Invitar a alguien</h2>
+    <div class="urow">
+      <label class="chk"><input id="iF" type="checkbox">Crear carpetas</label>
+      <label class="chk"><input id="iV" type="checkbox">Añadir vídeos</label>
+      <button id="bInv" class="btn pri">Crear invitación</button>
+    </div>
+    <h3>Invitaciones sin usar</h3>
+    <div id="invList"></div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/data.js"></script>
+<script src="js/player.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

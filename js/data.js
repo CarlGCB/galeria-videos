@@ -1,0 +1,13 @@
+// Conexión con Supabase y carga de carpetas y vídeos.
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let me = null, folders = [], videos = [], cur = null;
+const byId = id => folders.find(f => f.id === id);
+
+async function loadData(){
+  const [f, v] = await Promise.all([
+    sb.from("folders").select("*").order("name"),
+    sb.from("videos").select("*").order("title")
+  ]);
+  if (f.error || v.error) return fail(f.error || v.error);
+  folders = f.data; videos = v.data;
+}
