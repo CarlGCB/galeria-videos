@@ -248,3 +248,31 @@ input[type=checkbox]{accent-color:var(--red); width:17px; height:17px; margin:0}
 .gate .chk{display:flex; align-items:center; gap:8px; margin:10px 0 4px; font-size:.85rem}
 @media (max-width:700px){.side nav{gap:12px}.side button{padding:6px}}
 @media (max-width:700px){.side nav{gap:0; flex:1; justify-content:space-around}.side button{padding:6px 4px}}
+
+/* ── Pantalla de acceso con medallones ── */
+.choose{max-width:900px}
+.choose h2{font:800 clamp(1.8rem,5vw,3rem)/1.1 Inter,sans-serif; letter-spacing:.01em; text-transform:uppercase; margin-bottom:10px}
+.choose .sub{margin:0 0 54px; color:var(--muted); font-size:1.02rem}
+.paths{display:flex; justify-content:center; flex-wrap:wrap; gap:clamp(36px,12vw,150px)}
+.paths .path{padding:0; border:0; border-radius:0; background:none; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none}
+.paths .path:hover{transform:none; border:0; box-shadow:none}
+.path.admin{--c:#ff4b57; --glow:#e5091466; --g:radial-gradient(circle at 35% 28%,#ff7078,#c4121d 52%,#5e0610)}
+.path.user{--c:#63b0ff; --glow:#6b5bff66; --g:radial-gradient(circle at 35% 28%,#86c9ff,#4a6cf0 52%,#5b27b5)}
+.medal{
+  position:relative; display:grid; place-items:center; width:clamp(140px,17vw,200px); aspect-ratio:1; margin:0 auto;
+  border-radius:50%; background:var(--g); border:3px solid var(--c);
+  box-shadow:0 0 50px var(--glow), 0 0 110px var(--glow), inset 0 0 30px #ffffff22;
+  transition:transform .35s var(--ease), box-shadow .35s;
+}
+.medal::before{content:""; position:absolute; inset:-14px; border-radius:50%; border:2px solid var(--c); opacity:.5}
+.medal svg{width:52%; height:52%; fill:none; stroke:#fff; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; opacity:.92}
+.pill{
+  position:absolute; right:-8px; bottom:8px; padding:3px 13px; font:700 .68rem/1.5 Inter,sans-serif; font-style:normal; letter-spacing:.06em;
+  color:var(--c); background:#12090cf0; border:1px solid var(--c); border-radius:999px;
+}
+.path b{display:block; margin-top:34px; font:700 1.25rem/1 Inter,sans-serif; letter-spacing:.01em; color:#fff}
+.path:hover .medal,.path:focus-visible .medal{transform:scale(1.08); box-shadow:0 0 70px var(--glow), 0 0 150px var(--glow), inset 0 0 36px #ffffff33}
+.path:focus-visible{outline:none}
+.path:focus-visible .medal{outline:3px solid #fff; outline-offset:8px}
+@media (max-width:700px){.paths{gap:34px}.medal{width:130px}.choose .sub{margin-bottom:40px}}
+@media (max-width:480px){.side small{display:none}}

@@ -13,7 +13,9 @@ $("#bBackC").onclick = () => show("choose");
 
 $("#auth").onsubmit = async e => {            // Enter dentro del formulario = pulsar Entrar
   e.preventDefault();
-  const { error } = await sb.auth.signInWithPassword({ email:toEmail($("#em").value), password:$("#pw").value });
+  const raw = $("#em").value.trim();
+  const found = await sb.rpc("login_email", { u:raw });          // un usuario puede haber cambiado su nombre
+  const { error } = await sb.auth.signInWithPassword({ email:found.data || toEmail(raw), password:$("#pw").value });
   if (error) return fail(error.message === "Invalid login credentials" ? "Usuario o contraseña incorrectos." : error);
   try {
     if ($("#rem").checked) localStorage.setItem("login:" + mode, $("#em").value.trim());

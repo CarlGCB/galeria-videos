@@ -19,6 +19,7 @@ async function openAdmin(){
     return h("div", { class:"urow" },
       h("b", {}, name + (self ? " (tú)" : "")),
       u.is_admin ? h("span", { class:"muted" }, "Administrador") : "",
+      h("span", { class:"muted" }, changes(u)),
       h("button", { class:"btn", on:{ click: async () => {
         const p = prompt("Nueva contraseña para " + name + " (mínimo 6 caracteres)");
         if (!p) return;
@@ -45,3 +46,8 @@ $("#bNew").onclick = async () => {
 };
 $("#bAdmin").onclick = openAdmin;
 $("#bBack").onclick = () => show("app");
+
+// Resumen de los cambios que ha hecho cada persona en su cuenta
+const fmtD = d => new Date(d).toLocaleDateString("es-ES", { day:"numeric", month:"short", year:"numeric" });
+const changes = u => "Contraseña cambiada: " + (u.pw_changed_at ? fmtD(u.pw_changed_at) : "nunca")
+  + (u.changed_at ? " · Usuario cambiado: " + fmtD(u.changed_at) : "");
