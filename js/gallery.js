@@ -1,4 +1,4 @@
-// Galería: portada rotativa, búsqueda, carpetas, vídeos y edición (administrador).
+// Galería estilo Netflix: portada, filas horizontales, búsqueda, carpetas, ficha de vídeo y edición.
 let q = "";
 
 function grad(s){
@@ -11,22 +11,38 @@ function pathName(f){
   for (let x = f; x; x = byId(x.parent_id)) p.unshift(x.name);
   return p.join(" / ");
 }
+const count = f => folders.filter(x => x.parent_id === f.id).length + videos.filter(x => x.folder_id === f.id).length;
+const byName = (a, b) => a.name.localeCompare(b.name);
 
 function card(title, sub, open, img, isFolder, i, dl, edit, del){
-  const art = h("button", { class:"art", "aria-label":title, on:{ click:open } },
-    isFolder ? h("span", { class:"ini" }, title) : h("span", { class:"go" }));
+  const art = h("button", { class:"art", "aria-label":title, title:title, on:{ click:open } },
+    isFolder ? h("span", { class:"ini" }, title) : "",
+    h("span", { class:"cap" }, isFolder ? sub : title));
   art.style.background = (img ? 'url("' + img + '") center/cover, ' : "") + grad(title);
-  if (!isFolder && !img) art.append(h("span", { class:"ini" }, title));
   const c = h("div", { class:"card" + (isFolder ? " folder" : "") }, art,
-    h("div", { class:"meta" }, h("b", {}, title), h("span", {}, sub)),
     del ? h("button", { class:"x", title:"Borrar", "aria-label":"Borrar", on:{ click:del } }, "✕") : "",
     edit ? h("button", { class:"x ed", title:"Editar o mover", "aria-label":"Editar o mover", on:{ click:edit } }, "✎") : "",
     dl ? h("a", { class:"dl", href:dl, target:"_blank", rel:"noopener", title:"Descargar", "aria-label":"Descargar " + title }, "↓") : "");
   c.style.setProperty("--i", Math.min(i, 14));
   return c;
 }
+const fCard = (f, i) => card(f.name, count(f) === 1 ? "1 elemento" : count(f) + " elementos", () => go(f.id), "", true, i, "",
+  me.is_admin && (() => openDlg("folder", f)), me.is_admin && (() => delFolder(f)));
+const vCard = (v, i) => card(v.title, "", () => play(v), coverOf(v), false, i, dlUrl(v.url),
+  me.is_admin && (() => openDlg("video", v)), me.is_admin && (() => delVideo(v)));
+
 function go(id){ cur = id; q = ""; $("#q").value = ""; render(); }
 
+function rowSection(title, cards, onTitle){
+  const row = h("div", { class:"row" }, ...cards);
+  const arrow = (cls, dir, sym) => h("button", { class:"arrow " + cls, "aria-label":dir < 0 ? "Anterior" : "Siguiente",
+    on:{ click:() => row.scrollBy({ left:dir * row.clientWidth * .85, behavior:"smooth" }) } }, sym);
+  return h("section", { class:"rowwrap" },
+    h("h3", { class:"rt" }, onTitle ? h("button", { class:"rtb", on:{ click:onTitle } }, title + "  ›") : title),
+    h("div", { class:"rowbox" }, arrow("l", -1, "‹"), row, arrow("r", 1, "›")));
+}
+
+// Portada rotativa con los últimos vídeos añadidos
 let heroI = 0, heroList = [], heroTimer = null;
 function paintHero(i){
   heroI = i;
@@ -35,11 +51,12 @@ function paintHero(i){
   hero.replaceChildren(
     h("div", { class:"hbg" }),
     h("div", { class:"hin" },
-      h("div", { class:"chips" },
-        h("span", { class:"chip hot" }, "Añadido recientemente"),
-        h("span", { class:"chip" }, /youtu/.test(v.url) ? "YouTube" : "Google Drive")),
+      h("span", { class:"tag" }, h("i", {}, "M"), "VÍDEO"),
       h("h2", {}, v.title),
-      h("button", { class:"btn play", on:{ click:() => play(v) } }, "▶ Reproducir")),
+      h("p", { class:"desc" }, v.description || (v.folder_id ? pathName(byId(v.folder_id)) : "Añadido recientemente")),
+      h("div", { class:"hbtns" },
+        h("button", { class:"btn play", on:{ click:() => play(v) } }, "▶ Reproducir"),
+        h("button", { class:"btn more", on:{ click:() => openInfo(v) } }, "Más información"))),
     heroList.length > 1 ? h("div", { class:"dots" }, ...heroList.map((_, j) =>
       h("button", { class:"dot" + (j === i ? " on" : ""), "aria-label":"Destacado " + (j + 1),
         on:{ click:() => { paintHero(j); startHero(); } } }))) : "");
@@ -50,12 +67,14 @@ function startHero(){
 }
 
 function render(){
-  const term = q.trim().toLowerCase();
+  const term = q.trim().toLowerCase(), home = !term && cur === null;
+  $("#bHome").classList.toggle("on", home);
+
   const cr = $("#crumbs"); cr.replaceChildren();
   if (term){
     cr.append("Resultados para «" + q.trim() + "» · ",
       h("button", { class:"link", on:{ click:() => { q = ""; $("#q").value = ""; render(); } } }, "Borrar búsqueda"));
-  } else {
+  } else if (!home){
     cr.append(h("button", { class:"link", on:{ click:() => go(null) } }, "Inicio"));
     const path = [];
     for (let f = byId(cur); f; f = byId(f.parent_id)) path.unshift(f);
@@ -68,27 +87,64 @@ function render(){
                 h("button", { class:"btn", on:{ click:() => openDlg("video") } }, "+ Añadir vídeo"));
   }
 
-  heroList = !term && cur === null && $("#stage").hidden ? [...videos].sort((a, b) => b.id - a.id).slice(0, 4) : [];
+  const latest = [...videos].sort((a, b) => b.id - a.id);
+  heroList = home && $("#stage").hidden ? latest.slice(0, 4) : [];
   $("#hero").hidden = !heroList.length;
   clearInterval(heroTimer);
   if (heroList.length){ paintHero(0); startHero(); }
 
-  const fs = term ? folders.filter(f => f.name.toLowerCase().includes(term)) : folders.filter(f => f.parent_id === cur);
-  const vs = term ? videos.filter(v => v.title.toLowerCase().includes(term)) : videos.filter(v => v.folder_id === cur);
+  // Inicio: filas horizontales. Dentro de una carpeta o en una búsqueda: cuadrícula.
+  $("#rows").hidden = !home;
+  if (home){
+    const roots = folders.filter(f => f.parent_id === null).sort(byName), rows = [];
+    if (latest.length) rows.push(rowSection("Añadido recientemente", latest.slice(0, 12).map(vCard)));
+    if (roots.length) rows.push(rowSection("Carpetas", roots.map(fCard)));
+    roots.forEach(f => {
+      const items = [...folders.filter(x => x.parent_id === f.id).sort(byName).map(fCard),
+                     ...videos.filter(v => v.folder_id === f.id).map(vCard)];
+      if (items.length) rows.push(rowSection(f.name, items, () => go(f.id)));
+    });
+    const loose = videos.filter(v => v.folder_id === null);
+    if (loose.length) rows.push(rowSection("Sin carpeta", loose.map(vCard)));
+    $("#rows").replaceChildren(...rows);
+  }
+  const fs = home ? [] : term ? folders.filter(f => f.name.toLowerCase().includes(term)) : folders.filter(f => f.parent_id === cur);
+  const vs = home ? [] : term ? videos.filter(v => v.title.toLowerCase().includes(term)) : videos.filter(v => v.folder_id === cur);
   $("#tFolders").hidden = !fs.length; $("#tVids").hidden = !vs.length;
-  $("#folders").replaceChildren(...fs.map((f, i) => {
-    const n = folders.filter(x => x.parent_id === f.id).length + videos.filter(x => x.folder_id === f.id).length;
-    return card(f.name, n === 1 ? "1 elemento" : n + " elementos", () => go(f.id), "", true, i, "",
-      me.is_admin && (() => openDlg("folder", f)), me.is_admin && (() => delFolder(f)));
-  }));
-  $("#vids").replaceChildren(...vs.map((v, i) =>
-    card(v.title, term ? (v.folder_id ? pathName(byId(v.folder_id)) : "Inicio") : "Vídeo", () => play(v),
-      coverOf(v), false, i, dlUrl(v.url), me.is_admin && (() => openDlg("video", v)), me.is_admin && (() => delVideo(v)))));
-  $("#empty").textContent = term ? "No hay resultados." : "Esta carpeta está vacía.";
-  $("#empty").hidden = fs.length + vs.length > 0;
+  $("#folders").replaceChildren(...fs.map(fCard));
+  $("#vids").replaceChildren(...vs.map(vCard));
+  $("#empty").textContent = term ? "No hay resultados." : home ? "Todavía no hay contenido." : "Esta carpeta está vacía.";
+  $("#empty").hidden = home ? videos.length + folders.length > 0 : fs.length + vs.length > 0;
 }
-addEventListener("scroll", () => $("header").classList.toggle("solid", scrollY > 40), { passive:true });
+
+// ── Barra lateral y búsqueda ──
+$("#bSearch").onclick = () => {
+  const b = $("#sbar");
+  b.hidden = !b.hidden;
+  if (!b.hidden) $("#q").focus();
+  else { q = ""; $("#q").value = ""; render(); }
+};
 $("#q").oninput = () => { q = $("#q").value; if (!$("#app").hidden) render(); };
+$("#q").onkeydown = e => { if (e.key === "Escape") $("#bSearch").click(); };
+$("#bHome").onclick = () => {
+  show("app");
+  if (!$("#stage").hidden) closePlayer();
+  go(null);
+  scrollTo({ top:0 });
+};
+
+// ── Ficha "Más información" ──
+function openInfo(v){
+  const du = dlUrl(v.url);
+  $("#iCover").style.background = 'url("' + coverOf(v, true) + '") center/cover, ' + grad(v.title);
+  $("#iTitle").textContent = v.title;
+  $("#iDesc").textContent = v.description || "Sin descripción.";
+  $("#iWhere").textContent = "Ubicación: " + (v.folder_id ? pathName(byId(v.folder_id)) : "Inicio");
+  const d = $("#iDl"); d.hidden = !du; if (du) d.href = du;
+  $("#iPlay").onclick = () => { $("#info").close(); play(v); };
+  $("#info").showModal();
+}
+$("#iClose").onclick = () => $("#info").close();
 
 // ── Crear / editar / mover (administrador) ──
 let dState = null;
@@ -98,7 +154,8 @@ function openDlg(kind, item){
   $("#dtitle").textContent = (item ? "Editar " : "Nueva ") + (isV ? "vídeo" : "carpeta");
   $("#dName").value = item ? (isV ? item.title : item.name) : "";
   $("#dUrl").value = item && isV ? item.url : "";
-  $("#dUrlL").hidden = !isV; $("#dCovL").hidden = !isV; $("#dCov").value = "";
+  $("#dDesc").value = item && isV ? (item.description || "") : "";
+  $("#dUrlL").hidden = !isV; $("#dDescL").hidden = !isV; $("#dCovL").hidden = !isV; $("#dCov").value = "";
   const bad = new Set();                       // una carpeta no puede ir dentro de sí misma ni de sus hijas
   if (!isV && item){
     const st = [item.id];
@@ -136,6 +193,8 @@ $("#dform").onsubmit = async e => {
       const url = $("#dUrl").value.trim();
       if (!parse(url)) return alert("Ese enlace no es de YouTube ni de Google Drive.");
       const row = { title:name, url, folder_id:parent };
+      const desc = $("#dDesc").value.trim();
+      if (desc || (item && item.description)) row.description = desc || null;   // solo si hay algo que guardar
       const f = $("#dCov").files[0];
       if (f) row.cover = await uploadCover(f);
       res = item ? await sb.from("videos").update(row).eq("id", item.id).select().single()

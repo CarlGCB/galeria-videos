@@ -1,52 +1,62 @@
 :root{
   color-scheme:dark;
-  --bg:#0c0c0e; --card:#16161a; --line:#ffffff1c; --ink:#fff; --muted:#a8a8b3;
+  --bg:#141414; --card:#1d1d20; --line:#ffffff1f; --ink:#fff; --muted:#a8a8b3;
   --red:#E50914; --grad:linear-gradient(135deg,#ff3d4b,#e50914 55%,#a1000a);
-  --ease:cubic-bezier(.2,.7,.2,1);
+  --ease:cubic-bezier(.2,.7,.2,1); --side:72px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth; scrollbar-color:#3a3a42 var(--bg)}
 html,body{margin:0}
 body{background:var(--bg); color:var(--ink); font:16px/1.5 Inter,"Helvetica Neue",Arial,system-ui,sans-serif; overflow-x:hidden}
 body::before{
-  content:""; position:fixed; inset:-20%; z-index:-1; pointer-events:none;
+  content:""; position:fixed; inset:-20%; z-index:-1; pointer-events:none; opacity:0; transition:opacity .4s;
   background:radial-gradient(38% 38% at 18% 18%,#e5091440,transparent),
              radial-gradient(34% 34% at 82% 28%,#3b5bdb2e,transparent),
              radial-gradient(40% 40% at 50% 92%,#9c36b52b,transparent);
   animation:drift 26s ease-in-out infinite alternate;
 }
+body[data-screen="choose"]::before,body[data-screen="auth"]::before,body[data-screen="noacc"]::before{opacity:1}
 ::selection{background:var(--red); color:#fff}
 ::-webkit-scrollbar{width:10px} ::-webkit-scrollbar-thumb{background:#3a3a42; border-radius:8px}
 h1,h2,h3{line-height:1.15; margin:0}
 .logo{font:400 2.1rem/1 "Bebas Neue",Impact,"Arial Narrow",sans-serif; letter-spacing:.07em;
   background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent}
+.brand{position:absolute; top:22px; left:4%; z-index:5}
+body[data-screen="app"] .brand,body[data-screen="admin"] .brand{display:none}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
 
-/* ── Cabecera de cristal ── */
-header{
-  position:fixed; top:0; left:0; right:0; z-index:30;
-  display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between;
-  padding:16px 4%; background:linear-gradient(#000c,transparent);
-  border-bottom:1px solid transparent; transition:background .3s, backdrop-filter .3s, border-color .3s;
+/* ── Barra lateral de iconos ── */
+.side{
+  position:fixed; z-index:40; top:0; left:0; bottom:0; width:var(--side);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:linear-gradient(90deg,#000c,transparent);
 }
-header.solid{background:#0a0a0cb8; -webkit-backdrop-filter:blur(16px) saturate(1.4); backdrop-filter:blur(16px) saturate(1.4); border-color:var(--line)}
-.who{display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.85rem; color:var(--muted)}
+.side nav{display:flex; flex-direction:column; gap:26px}
+.side button{background:none; border:0; padding:8px; color:#fff; opacity:.65; cursor:pointer; transition:opacity .2s, transform .2s}
+.side button:hover,.side button.on{opacity:1; transform:scale(1.12)}
+.side .out{position:absolute; bottom:22px}
+.side svg{display:block; width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.searchbar{position:fixed; z-index:41; top:16px; left:calc(var(--side) + 12px); animation:rise .3s var(--ease) both}
+.searchbar input{width:min(340px,70vw); margin:0}
+input[type=search]{padding:11px 16px; font:inherit; color:#fff; background:#000c; border:1px solid #fff9; border-radius:4px}
+input[type=search]:focus{outline:none; border-color:#fff}
 
 /* ── Botones ── */
 .btn{
-  display:inline-block; padding:9px 18px; border:1px solid #ffffff1f; border-radius:8px; cursor:pointer;
-  font:inherit; font-weight:600; text-decoration:none; color:#fff; background:#ffffff14;
-  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  display:inline-block; padding:9px 18px; border:0; border-radius:6px; cursor:pointer;
+  font:inherit; font-weight:600; text-decoration:none; color:#fff; background:#6d6d6eb3;
   transition:transform .2s var(--ease), background .2s, box-shadow .2s;
 }
-.btn:hover{background:#ffffff26; transform:translateY(-2px)}
-.btn.pri{background:var(--grad); border-color:transparent; box-shadow:0 8px 24px #e5091455}
+.btn:hover{background:#6d6d6e80}
+.btn.pri{background:var(--grad); box-shadow:0 8px 24px #e5091455}
 .btn.pri:hover{box-shadow:0 12px 30px #e5091488}
-.btn.play{background:#fff; color:#000; border:0; padding:13px 32px; font-size:1.1rem; border-radius:10px; box-shadow:0 10px 30px #0008}
-.btn.play:hover{background:#ffffffd9}
+.btn.play{background:#fff; color:#000; padding:11px 28px; font-size:1.05rem}
+.btn.play:hover{background:#ffffffbf}
+.btn.more{font-size:1.05rem; padding:11px 24px}
 .link{background:none; border:0; padding:0; font:inherit; color:var(--muted); cursor:pointer}
 .link:hover{color:#fff; text-decoration:underline}
 
-/* ── Login de cristal ── */
+/* ── Login ── */
 .gate{
   max-width:440px; margin:15vh auto 0; padding:44px 50px 50px; border-radius:18px;
   background:#14141a8c; border:1px solid var(--line);
@@ -54,34 +64,47 @@ header.solid{background:#0a0a0cb8; -webkit-backdrop-filter:blur(16px) saturate(1
   box-shadow:0 30px 80px #000a; animation:rise .6s var(--ease) both;
 }
 .gate h2{font-size:1.9rem; margin-bottom:18px}
-.gate hr{border:0; border-top:1px solid var(--line); margin:26px 0 22px}
 .gate label{display:block; margin:12px 0; font-size:.85rem; color:var(--muted)}
 .gate .btn{width:100%; margin-top:8px; padding:13px}
-input[type=email],input[type=password],input:not([type]){
+.gate .btn+.btn{margin-top:10px}
+input[type=email],input[type=password],input:not([type]),textarea{
   display:block; width:100%; margin-top:6px; padding:13px 14px; font:inherit; color:#fff;
   background:#ffffff12; border:1px solid var(--line); border-radius:10px; transition:border-color .2s, background .2s;
 }
-input:focus{outline:none; border-color:#fff; background:#ffffff1c}
+input:focus,textarea:focus{outline:none; border-color:#fff; background:#ffffff1c}
+.choose{max-width:760px; margin:18vh auto 0; padding:0 20px; text-align:center; animation:rise .6s var(--ease) both}
+.choose h2{font:400 clamp(2.2rem,7vw,3.4rem)/1 "Bebas Neue",Impact,sans-serif; letter-spacing:.03em; margin-bottom:28px}
+.paths{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.path{
+  padding:44px 24px; border:1px solid var(--line); border-radius:18px; color:#fff; cursor:pointer; font:inherit;
+  background:#14141a8c; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  transition:transform .25s var(--ease), border-color .25s, box-shadow .25s;
+}
+.path:hover{transform:translateY(-6px); border-color:#fff; box-shadow:0 20px 50px #000a,0 0 40px #e5091440}
+.path b{display:block; margin:0; font:400 2.2rem/1 "Bebas Neue",Impact,sans-serif; letter-spacing:.05em}
 
-/* ── Portada rotativa ── */
-main#app{position:relative; padding-top:84px}
+/* ── Portada ── */
+main#app{position:relative; padding:70px 0 0 var(--side)}
 main#app>*{position:relative; z-index:1}
 main#app>.glow{position:absolute; z-index:0}
 .hero{
-  min-height:70vh; margin-top:-84px; display:flex; align-items:flex-end; overflow:hidden;
-  padding:0 4% 9vh; background:#111;
+  min-height:68vh; margin:-70px 0 0 calc(-1 * var(--side)); display:flex; align-items:flex-end; overflow:hidden;
+  padding:0 4% 8vh calc(var(--side) + 4%); background:#111;
 }
-.hbg{position:absolute; inset:0; background:var(--img) center/cover; animation:kb 16s ease-out forwards}
+.hbg{position:absolute; inset:0; background:var(--img) center 20%/cover; animation:kb 16s ease-out forwards}
 .hero::before{
   content:""; position:absolute; inset:0; z-index:1;
-  background:linear-gradient(90deg,#000e 0%,#0005 55%,transparent 100%), linear-gradient(0deg,var(--bg) 2%,transparent 50%);
+  background:linear-gradient(90deg,#000e 0%,#0006 50%,transparent 100%), linear-gradient(0deg,var(--bg) 2%,transparent 45%);
 }
-.hin{position:relative; z-index:2; max-width:680px; animation:rise .8s var(--ease) both}
-.chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px}
-.chip{padding:4px 12px; font-size:.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
-  border-radius:999px; background:#ffffff1f; border:1px solid #ffffff2e; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)}
-.chip.hot{background:#e5091499; border-color:#ff5a64}
-.hin h2{font:400 clamp(2.6rem,8vw,5.6rem)/.92 "Bebas Neue",Impact,sans-serif; letter-spacing:.01em; margin-bottom:22px; text-shadow:0 4px 24px #000b}
+.hin{position:relative; z-index:2; max-width:640px; animation:rise .8s var(--ease) both}
+.tag{display:inline-flex; align-items:center; gap:10px; margin-bottom:8px; font-size:.78rem; font-weight:700; letter-spacing:.32em; color:#e5e5e5}
+.tag i{font:400 2rem/1 "Bebas Neue",Impact,sans-serif; font-style:normal; letter-spacing:0; color:var(--red)}
+.hin h2{font:400 clamp(2.8rem,8vw,5.8rem)/.92 "Bebas Neue",Impact,sans-serif; letter-spacing:.01em; text-shadow:0 4px 24px #000b}
+.desc{
+  max-width:520px; margin:14px 0 22px; font-size:1.05rem; color:#eee; text-shadow:0 2px 10px #000b;
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+}
+.hbtns{display:flex; flex-wrap:wrap; gap:10px}
 .dots{position:absolute; z-index:3; right:4%; bottom:7vh; display:flex; gap:8px}
 .dot{width:10px; height:10px; padding:0; border:0; border-radius:99px; background:#ffffff59; cursor:pointer; transition:width .3s var(--ease), background .3s}
 .dot.on{width:30px; background:#fff}
@@ -93,117 +116,107 @@ main#app>.glow{position:absolute; z-index:0}
 .pinfo{padding:18px 4% 0}
 .pinfo h2{font-size:1.6rem; margin-bottom:12px}
 .prow{display:flex; flex-wrap:wrap; gap:8px}
-@media (max-width:700px) and (orientation:portrait){
-  header{position:absolute}
-  .stage{position:sticky; top:0; z-index:5}
-}
 
-/* ── Contenido ── */
+/* ── Contenido: filas y tarjetas ── */
 .content{padding:8px 4% 70px}
-#crumbs{margin:16px 0 14px; color:var(--muted); font-size:.95rem}
-#acts{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px}
-.rt{font-size:1.35rem; font-weight:700; margin:28px 0 16px}
-.rt::before{content:""; display:inline-block; width:4px; height:1em; margin-right:11px; vertical-align:-.12em; border-radius:3px; background:var(--grad)}
-.cards{display:grid; gap:26px 12px; padding-top:8px; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); margin-bottom:8px}
-.card{position:relative; animation:rise .55s var(--ease) both; animation-delay:calc(var(--i,0) * 55ms); transition:transform .3s var(--ease)}
-@media (hover:hover){.card:not(.gate):hover{transform:translateY(-6px) scale(1.05); z-index:3}}
+#crumbs{margin:18px 0 10px; color:var(--muted); font-size:.95rem}
+#crumbs:empty{display:none}
+#acts{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 6px}
+.rt{font-size:1.25rem; font-weight:700; margin:22px 0 4px}
+.rtb{background:none; border:0; padding:0; font:inherit; color:#fff; cursor:pointer}
+.rtb:hover{color:#d0d0d0}
+.rowwrap{margin-bottom:6px}
+.rowbox{position:relative}
+.row{display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x proximity; padding:18px 4% 18px; margin:0 -4%; scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.row .card{flex:0 0 clamp(130px,13vw,190px); scroll-snap-align:start}
+.arrow{
+  position:absolute; z-index:6; top:18px; bottom:18px; width:48px; border:0; color:#fff; font-size:2rem; cursor:pointer;
+  opacity:0; transition:opacity .2s; background:linear-gradient(90deg,#000d,transparent);
+}
+.arrow.l{left:-4%} .arrow.r{right:-4%; background:linear-gradient(270deg,#000d,transparent)}
+.rowbox:hover .arrow{opacity:1}
+.cards{display:grid; gap:22px 10px; padding-top:14px; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); margin-bottom:8px}
+.card{position:relative; animation:rise .55s var(--ease) both; animation-delay:calc(var(--i,0) * 45ms); transition:transform .25s var(--ease)}
+@media (hover:hover){.card:hover{transform:scale(1.08); z-index:3}}
 .art{
-  position:relative; z-index:2; display:block; width:100%; aspect-ratio:16/9; overflow:hidden;
-  border:0; border-radius:10px; padding:0; cursor:pointer; color:#fff;
-  box-shadow:0 8px 22px #0009; transition:box-shadow .3s;
+  position:relative; display:block; width:100%; aspect-ratio:2/3; overflow:hidden; padding:0; color:#fff;
+  border:0; border-radius:6px; cursor:pointer; box-shadow:0 8px 22px #0009; transition:box-shadow .25s;
 }
-.card:hover .art{box-shadow:0 22px 50px #000d, 0 0 0 2px #ffffff55, 0 0 36px #e5091440}
+.card:hover .art{box-shadow:0 20px 44px #000d, 0 0 0 2px #ffffffcc}
 .art .ini{
-  position:absolute; inset:0; display:grid; place-items:center; padding:10px; text-align:center;
-  font:400 clamp(1.7rem,3vw,2.4rem)/1 "Bebas Neue",Impact,sans-serif; letter-spacing:.05em; text-shadow:0 3px 14px #000a;
+  position:absolute; inset:0; display:grid; place-items:center; padding:12px 10px 40px; text-align:center;
+  font:400 clamp(1.7rem,2.6vw,2.3rem)/1 "Bebas Neue",Impact,sans-serif; letter-spacing:.05em; text-shadow:0 3px 14px #000a;
 }
-.art .go{position:absolute; inset:0; display:grid; place-items:center; background:linear-gradient(#0000,#0008); opacity:0; transition:opacity .25s}
-.art .go::before{
-  content:"▶"; display:grid; place-items:center; width:56px; height:56px; padding-left:4px; font-size:1.2rem;
-  border-radius:50%; background:#ffffff2e; border:1px solid #ffffff66; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
-  transform:scale(.8); transition:transform .3s var(--ease);
+.cap{
+  position:absolute; left:0; right:0; bottom:0; padding:34px 10px 10px; text-align:left;
+  font-size:.82rem; font-weight:700; line-height:1.25; background:linear-gradient(transparent,#000e);
 }
-.art:hover .go,.art:focus-visible .go{opacity:1}
-.art:hover .go::before{transform:scale(1)}
-.card.folder::before,.card.folder::after{content:""; position:absolute; top:-6px; height:24px; border-radius:10px; background:#2b2b33}
+.card.folder::before,.card.folder::after{content:""; position:absolute; top:-6px; height:24px; border-radius:6px; background:#2b2b33}
 .card.folder::before{left:12%; right:12%; top:-10px; opacity:.5}
 .card.folder::after{left:6%; right:6%; top:-5px; opacity:.85}
-.meta{padding:10px 2px 0}
-.meta b{display:block; font-size:.95rem; font-weight:600}
-.meta span,.muted{color:var(--muted); font-size:.82rem}
-.x{
-  position:absolute; z-index:4; top:8px; right:8px; width:28px; height:28px; border:0; border-radius:50%;
-  background:#000b; color:#fff; cursor:pointer; opacity:0; transition:opacity .2s, background .2s;
+.card.folder .art{z-index:2}
+.x,.dl{
+  position:absolute; z-index:4; top:8px; width:28px; height:28px; display:grid; place-items:center; padding:0;
+  border:0; border-radius:50%; background:#000b; color:#fff; text-decoration:none; font-weight:700; cursor:pointer;
+  opacity:0; transition:opacity .2s, background .2s;
 }
-.card:hover .x,.x:focus-visible{opacity:1}
-.x:hover{background:var(--red)}
-@media (hover:none){.x{opacity:1}}
+.x{right:8px} .x.ed{right:42px} .dl{left:8px}
+.card:hover .x,.card:hover .dl,.x:focus-visible,.dl:focus-visible{opacity:1}
+.x:hover,.dl:hover{background:var(--red)}
+@media (hover:none){.x,.dl{opacity:1}}
 
 /* ── Administración ── */
-#admin{padding:100px 4% 60px; max-width:920px; animation:rise .5s var(--ease) both}
+#admin{padding:50px 4% 60px calc(var(--side) + 4%); max-width:960px; animation:rise .5s var(--ease) both}
 #admin h2{font-size:1.4rem; margin:28px 0 12px}
-#admin h3{font-size:1rem; margin:22px 0 8px; color:var(--muted)}
 .urow{
   display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:13px 16px; margin-bottom:8px;
   background:var(--card); border:1px solid var(--line); border-radius:12px;
 }
-.chk{display:flex; gap:7px; align-items:center; font-size:.9rem}
-input[type=checkbox]{accent-color:var(--red); width:17px; height:17px}
-code{font-size:1rem; font-weight:700; letter-spacing:.06em}
+.urow input{width:auto; flex:1 1 180px; margin:0}
+.muted{color:var(--muted); font-size:.9rem}
 .error{margin:0; padding:12px 18px; background:var(--red); color:#fff}
+
+/* ── Ventanas ── */
+dialog{width:min(520px,92vw); padding:24px; color:#fff; background:#181818f5; border:1px solid var(--line); border-radius:12px}
+dialog::backdrop{background:#000b; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
+dialog h3{font-size:1.4rem; margin-bottom:6px}
+dialog label{display:block; margin:12px 0; font-size:.85rem; color:var(--muted)}
+dialog input,dialog select,dialog textarea{display:block; width:100%; margin-top:6px; padding:11px 12px; font:inherit; color:#fff;
+  background:#ffffff12; border:1px solid var(--line); border-radius:8px}
+dialog option{background:#181818}
+dialog .prow{justify-content:flex-end; margin-top:18px}
+#info{padding:0 0 22px; overflow:hidden}
+#info>:not(.icover){margin-left:22px; margin-right:22px}
+#info .prow{justify-content:flex-start}
+.icover{aspect-ratio:16/9; margin-bottom:16px; background:#222 center/cover}
+#info h3{font-size:1.8rem}
 
 :focus-visible{outline:3px solid #fff; outline-offset:3px}
 [hidden]{display:none!important}
 
 @keyframes rise{from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none}}
-@keyframes kb{from{transform:scale(1)} to{transform:scale(1.14)}}
+@keyframes kb{from{transform:scale(1)} to{transform:scale(1.12)}}
 @keyframes drift{from{transform:translate3d(-3%,-2%,0) scale(1)} to{transform:translate3d(3%,3%,0) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important; transition:none!important}}
+
 @media (max-width:700px){
+  :root{--side:0px}
+  .side{
+    top:auto; width:auto; right:0; height:58px; flex-direction:row; justify-content:space-around; padding:0 8px;
+    background:#0b0b0de8; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border-top:1px solid var(--line);
+  }
+  .side nav{flex-direction:row; gap:34px}
+  .side .out{position:static}
+  .searchbar{left:12px; top:12px}
+  main#app{padding-bottom:70px}
+  #admin{padding-bottom:90px}
+  .hero{min-height:60vh; padding-bottom:6vh}
+  .arrow{display:none}
+  .row .card{flex-basis:122px}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:18px 8px}
   .gate{margin-top:12vh; padding:32px 24px 36px}
-  .cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:22px 10px}
-  .hero{min-height:58vh}
 }
-
-/* ── Botón de descarga en cada tarjeta ── */
-.dl{
-  position:absolute; z-index:4; top:8px; left:8px; width:28px; height:28px; display:grid; place-items:center;
-  border-radius:50%; background:#000b; color:#fff; text-decoration:none; font-weight:700; opacity:0;
-  transition:opacity .2s, background .2s;
+@media (max-width:700px) and (orientation:portrait){
+  .stage{position:sticky; top:0; z-index:5}
 }
-.card:hover .dl,.dl:focus-visible{opacity:1}
-.dl:hover{background:var(--red)}
-@media (hover:none){.dl{opacity:1}}
-
-/* ── Elegir acceso ── */
-.choose{max-width:760px; margin:18vh auto 0; padding:0 20px; text-align:center; animation:rise .6s var(--ease) both}
-.choose h2{font:400 clamp(2.2rem,7vw,3.4rem)/1 "Bebas Neue",Impact,sans-serif; letter-spacing:.03em; margin-bottom:28px}
-.paths{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.path{
-  padding:36px 24px; border:1px solid var(--line); border-radius:18px; color:#fff; cursor:pointer; font:inherit;
-  background:#14141a8c; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
-  transition:transform .25s var(--ease), border-color .25s, box-shadow .25s;
-}
-.path:hover{transform:translateY(-6px); border-color:#fff; box-shadow:0 20px 50px #000a,0 0 40px #e5091440}
-.path b{display:block; font:400 2.1rem/1 "Bebas Neue",Impact,sans-serif; letter-spacing:.05em; margin-bottom:8px}
-.path span{color:var(--muted); font-size:.9rem}
-.gate .btn+.btn{margin-top:10px}
-
-/* ── Buscador, edición y formularios ── */
-input[type=search]{
-  width:210px; margin:0; padding:8px 14px; font:inherit; color:#fff; background:#ffffff12;
-  border:1px solid var(--line); border-radius:999px;
-}
-input[type=search]:focus{outline:none; border-color:#fff}
-.x.ed{right:44px}
-.urow input{width:auto; flex:1 1 180px; margin:0}
-dialog{width:min(480px,92vw); padding:24px; color:#fff; background:#16161af2; border:1px solid var(--line); border-radius:16px}
-dialog::backdrop{background:#000a; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
-dialog h3{font-size:1.3rem; margin-bottom:6px}
-dialog label{display:block; margin:12px 0; font-size:.85rem; color:var(--muted)}
-dialog input,dialog select{display:block; width:100%; margin-top:6px; padding:11px 12px; font:inherit; color:#fff;
-  background:#ffffff12; border:1px solid var(--line); border-radius:10px}
-dialog option{background:#16161a}
-dialog .prow{justify-content:flex-end; margin-top:18px}
-
-.path b{margin:0}

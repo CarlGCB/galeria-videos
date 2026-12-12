@@ -11,17 +11,22 @@
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1 class="logo">MIS VÍDEOS</h1>
-    <div class="who" id="who" hidden>
-      <input id="q" type="search" placeholder="Buscar por título…" aria-label="Buscar por título">
-      <span id="whoText"></span>
-      <button class="btn" id="bAdmin" hidden>Administrar</button>
-      <button class="btn out">Salir</button>
-    </div>
-  </header>
+<h1 class="logo brand">MIS VÍDEOS</h1>
 
+<aside class="side" id="who" hidden>
+  <span id="whoText" class="sr"></span>
+  <nav>
+    <button id="bSearch" title="Buscar" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button id="bHome" title="Inicio" aria-label="Inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>
+    <button id="bAdmin" title="Administrar usuarios" aria-label="Administrar usuarios" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M17 11a3 3 0 100-6M19 14.5c1.6.6 2.7 2.2 3 5"/></svg></button>
+  </nav>
+  <button class="out" title="Salir" aria-label="Salir"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg></button>
+</aside>
+<div class="searchbar" id="sbar" hidden>
+  <input id="q" type="search" placeholder="Buscar por título…" aria-label="Buscar por título" autocomplete="off">
+</div>
+
+<div class="wrap">
   <section id="choose" class="choose" hidden>
     <h2>¿Cómo quieres entrar?</h2>
     <div class="paths">
@@ -59,6 +64,7 @@
     <div class="content">
       <nav id="crumbs"></nav>
       <div id="acts"></div>
+      <div id="rows"></div>
       <h3 class="rt" id="tFolders" hidden>Carpetas</h3>
       <div id="folders" class="cards"></div>
       <h3 class="rt" id="tVids" hidden>Vídeos</h3>
@@ -85,10 +91,23 @@
     <h3 id="dtitle"></h3>
     <label>Título<input id="dName" autocomplete="off"></label>
     <label id="dUrlL">Enlace (YouTube o Google Drive)<input id="dUrl" autocomplete="off"></label>
-    <label id="dCovL">Portada (imagen, mejor 16:9)<input id="dCov" type="file" accept="image/*"></label>
+    <label id="dDescL">Descripción<textarea id="dDesc" rows="3"></textarea></label>
+    <label id="dCovL">Portada (imagen vertical o 16:9)<input id="dCov" type="file" accept="image/*"></label>
     <label>Ubicación<select id="dFolder"></select></label>
     <div class="prow"><button type="button" id="dCancel" class="btn">Cancelar</button><button type="submit" id="dSave" class="btn pri">Guardar</button></div>
   </form>
+</dialog>
+
+<dialog id="info">
+  <div id="iCover" class="icover"></div>
+  <h3 id="iTitle"></h3>
+  <p id="iDesc" class="muted"></p>
+  <p id="iWhere" class="muted"></p>
+  <div class="prow">
+    <button id="iPlay" class="btn play">▶ Reproducir</button>
+    <a id="iDl" class="btn" href="#" target="_blank" rel="noopener" hidden>↓ Descargar</a>
+    <button id="iClose" class="btn">Cerrar</button>
+  </div>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>

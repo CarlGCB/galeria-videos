@@ -14,7 +14,10 @@ const fail = e => alert("Error: " + (e.message || e));
 const SCREENS = ["choose","auth","noacc","app","admin"];
 function show(id){
   SCREENS.forEach(s => $("#"+s).hidden = s !== id);
-  $("#who").hidden = !(id === "app" || id === "admin");
+  const inside = id === "app" || id === "admin";
+  $("#who").hidden = !inside;
+  if (!inside) $("#sbar").hidden = true;
+  document.body.dataset.screen = id;
 }
 
 // "juan" -> juan@galeria.local (Supabase necesita un correo); si ya es un correo, se deja tal cual
