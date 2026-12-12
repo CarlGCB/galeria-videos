@@ -276,3 +276,4 @@ input[type=checkbox]{accent-color:var(--red); width:17px; height:17px; margin:0}
 .path:focus-visible .medal{outline:3px solid #fff; outline-offset:8px}
 @media (max-width:700px){.paths{gap:34px}.medal{width:130px}.choose .sub{margin-bottom:40px}}
 @media (max-width:480px){.side small{display:none}}
+@media (hover:hover){.gate:hover{transform:none!important}}
