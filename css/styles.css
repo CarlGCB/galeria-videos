@@ -247,3 +247,4 @@ input[type=checkbox]{accent-color:var(--red); width:17px; height:17px; margin:0}
 .still .card{animation:none}
 .gate .chk{display:flex; align-items:center; gap:8px; margin:10px 0 4px; font-size:.85rem}
 @media (max-width:700px){.side nav{gap:12px}.side button{padding:6px}}
+@media (max-width:700px){.side nav{gap:0; flex:1; justify-content:space-around}.side button{padding:6px 4px}}

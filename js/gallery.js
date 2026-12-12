@@ -1,6 +1,6 @@
 // Galería estilo Netflix: portada, filas horizontales, búsqueda, carpetas, ficha de vídeo y edición.
 let q = "";
-const KIND = { pelicula:"Películas", serie:"Series" };
+const KIND = { pelicula:"Películas", serie:"Series", fav:"Mi lista" };
 
 function grad(s){
   let n = 0;
@@ -72,8 +72,6 @@ function startHero(){
 function buildRows(){
   const latest = [...videos].sort((a, b) => b.id - a.id);
   const roots = folders.filter(f => f.parent_id === null).sort(byName), rows = [];
-  const mine = latest.filter(v => favs.has(v.id));
-  if (mine.length) rows.push(rowSection("Mi lista", mine.map(vCard)));
   if (latest.length) rows.push(rowSection("Añadido recientemente", latest.slice(0, 12).map(vCard)));
   if (roots.length) rows.push(rowSection("Carpetas", roots.map(fCard)));
   roots.forEach(f => {
@@ -94,12 +92,7 @@ async function toggleFav(v){
   if (on) favs.delete(v.id); else favs.add(v.id);
   document.querySelectorAll('.fav[data-id="' + v.id + '"]').forEach(b => b.classList.toggle("on", !on));
   paintPlayFav();
-  if (!$("#rows").hidden){                          // en Inicio: se actualiza la fila "Mi lista" sin perder el desplazamiento
-    const sc = [...document.querySelectorAll("#rows .row")].map(r => r.scrollLeft);
-    $("#rows").classList.add("still");
-    buildRows();
-    document.querySelectorAll("#rows .row").forEach((r, i) => { r.scrollLeft = sc[i] || 0; });
-  }
+  if (kindFilter === "fav") render();                // en "Mi lista", al quitar un vídeo desaparece al momento
 }
 
 function render(){
@@ -107,6 +100,7 @@ function render(){
   $("#bHome").classList.toggle("on", home);
   $("#bMovies").classList.toggle("on", kindFilter === "pelicula");
   $("#bSeries").classList.toggle("on", kindFilter === "serie");
+  $("#bList").classList.toggle("on", kindFilter === "fav");
 
   const cr = $("#crumbs"); cr.replaceChildren();
   if (term){
@@ -138,11 +132,11 @@ function render(){
   $("#rows").classList.remove("still");
   if (home) buildRows();
   const fs = home || kindFilter ? [] : term ? folders.filter(f => f.name.toLowerCase().includes(term)) : folders.filter(f => f.parent_id === cur);
-  const vs = home ? [] : kindFilter ? videos.filter(v => v.kind === kindFilter).sort((a, b) => a.title.localeCompare(b.title)) : term ? videos.filter(v => v.title.toLowerCase().includes(term)) : videos.filter(v => v.folder_id === cur);
+  const vs = home ? [] : kindFilter ? videos.filter(v => kindFilter === "fav" ? favs.has(v.id) : v.kind === kindFilter).sort((a, b) => a.title.localeCompare(b.title)) : term ? videos.filter(v => v.title.toLowerCase().includes(term)) : videos.filter(v => v.folder_id === cur);
   $("#tFolders").hidden = !fs.length; $("#tVids").hidden = !vs.length;
   $("#folders").replaceChildren(...fs.map(fCard));
   $("#vids").replaceChildren(...vs.map(vCard));
-  $("#empty").textContent = term ? "No hay resultados." : kindFilter ? "Todavía no hay " + KIND[kindFilter].toLowerCase() + "." : home ? "Todavía no hay contenido." : "Esta carpeta está vacía.";
+  $("#empty").textContent = term ? "No hay resultados." : kindFilter === "fav" ? "Todavía no has añadido nada a tu lista. Pulsa el ♥ de cualquier película o serie." : kindFilter ? "Todavía no hay " + KIND[kindFilter].toLowerCase() + "." : home ? "Todavía no hay contenido." : "Esta carpeta está vacía.";
   $("#empty").hidden = home ? videos.length + folders.length > 0 : fs.length + vs.length > 0;
 }
 
@@ -161,7 +155,7 @@ $("#bHome").onclick = () => {
   go(null);
   scrollTo({ top:0 });
 };
-for (const [id, k] of [["#bMovies", "pelicula"], ["#bSeries", "serie"]]){
+for (const [id, k] of [["#bMovies", "pelicula"], ["#bSeries", "serie"], ["#bList", "fav"]]){
   $(id).onclick = () => {
     show("app");
     if (!$("#stage").hidden) closePlayer();
