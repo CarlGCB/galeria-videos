@@ -16,8 +16,8 @@ const byName = (a, b) => a.name.localeCompare(b.name);
 
 function card(title, sub, open, img, isFolder, i, dl, edit, del){
   const art = h("button", { class:"art", "aria-label":title, title:title, on:{ click:open } },
-    isFolder ? h("span", { class:"ini" }, title) : "",
-    h("span", { class:"cap" }, isFolder ? sub : title));
+    isFolder && !img ? h("span", { class:"ini" }, title) : "",
+    h("span", { class:"cap" }, isFolder ? (img ? title : sub) : title, isFolder && img ? h("small", {}, sub) : ""));
   art.style.background = (img ? 'url("' + img + '") center/cover, ' : "") + grad(title);
   const c = h("div", { class:"card" + (isFolder ? " folder" : "") }, art,
     del ? h("button", { class:"x", title:"Borrar", "aria-label":"Borrar", on:{ click:del } }, "✕") : "",
@@ -26,7 +26,7 @@ function card(title, sub, open, img, isFolder, i, dl, edit, del){
   c.style.setProperty("--i", Math.min(i, 14));
   return c;
 }
-const fCard = (f, i) => card(f.name, count(f) === 1 ? "1 elemento" : count(f) + " elementos", () => go(f.id), "", true, i, "",
+const fCard = (f, i) => card(f.name, count(f) === 1 ? "1 elemento" : count(f) + " elementos", () => go(f.id), f.cover || "", true, i, "",
   me.is_admin && (() => openDlg("folder", f)), me.is_admin && (() => delFolder(f)));
 const vCard = (v, i) => card(v.title, "", () => play(v), coverOf(v), false, i, dlUrl(v.url),
   me.is_admin && (() => openDlg("video", v)), me.is_admin && (() => delVideo(v)));
@@ -155,7 +155,7 @@ function openDlg(kind, item){
   $("#dName").value = item ? (isV ? item.title : item.name) : "";
   $("#dUrl").value = item && isV ? item.url : "";
   $("#dDesc").value = item && isV ? (item.description || "") : "";
-  $("#dUrlL").hidden = !isV; $("#dDescL").hidden = !isV; $("#dCovL").hidden = !isV; $("#dCov").value = "";
+  $("#dUrlL").hidden = !isV; $("#dDescL").hidden = !isV; $("#dCovL").hidden = false; $("#dCov").value = "";
   $("#dBanL").hidden = !isV; $("#dBan").value = "";
   const bad = new Set();                       // una carpeta no puede ir dentro de sí misma ni de sus hijas
   if (!isV && item){
@@ -204,6 +204,8 @@ $("#dform").onsubmit = async e => {
                  : await sb.from("videos").insert(row).select().single();
     } else {
       const row = { name, parent_id:parent };
+      const f = $("#dCov").files[0];
+      if (f) row.cover = await uploadCover(f);
       res = item ? await sb.from("folders").update(row).eq("id", item.id).select().single()
                  : await sb.from("folders").insert(row).select().single();
     }
