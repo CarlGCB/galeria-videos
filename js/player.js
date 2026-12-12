@@ -52,7 +52,7 @@ const coverOf = (v, big) => v.cover || thumb(v.url, big);
 // Imagen grande de la portada: la propia si existe; si no, la carátula o la miniatura
 const bannerOf = v => v.banner || coverOf(v, true);
 
-// ── Descarga directa: se lanza en segundo plano, sin abrir Drive ni salir de la web ──
+// ── Botón Descargar ──
 let toastTimer = null;
 function toast(msg, ms = 6000){
   const t = $("#toast");
@@ -61,11 +61,9 @@ function toast(msg, ms = 6000){
   toastTimer = setTimeout(() => { t.hidden = true; }, ms);
 }
 function startDownload(url){
-  const f = document.createElement("iframe");
-  f.style.display = "none"; f.src = url;
-  document.body.append(f);
-  setTimeout(() => f.remove(), 10 * 60 * 1000);
-  toast("Descarga iniciada. Mira la barra de descargas de tu navegador.");
+  // Drive no permite saltarse su aviso de virus en archivos grandes: se abre su página y se pulsa "Descargar de todos modos"
+  window.open(url, "_blank", "noopener");
+  toast("Se ha abierto Drive en otra pestaña. Si sale un aviso de virus, pulsa «Descargar de todos modos».", 9000);
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("a[data-dl]");
