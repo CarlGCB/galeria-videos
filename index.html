@@ -57,7 +57,7 @@
       <h2 id="vtitle"></h2>
       <div class="prow">
         <a id="vopen" class="btn" href="#" target="_blank" rel="noopener"></a>
-        <a id="vdl" class="btn pri" href="#" target="_blank" rel="noopener" hidden>↓ Descargar</a>
+        <a id="vdl" class="btn pri" href="#" data-dl hidden>↓ Descargar</a>
         <button id="bClose" class="btn">✕ Cerrar</button>
       </div>
     </div>
@@ -106,10 +106,12 @@
   <p id="iWhere" class="muted"></p>
   <div class="prow">
     <button id="iPlay" class="btn play">▶ Reproducir</button>
-    <a id="iDl" class="btn" href="#" target="_blank" rel="noopener" hidden>↓ Descargar</a>
+    <a id="iDl" class="btn" href="#" data-dl hidden>↓ Descargar</a>
     <button id="iClose" class="btn">Cerrar</button>
   </div>
 </dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/config.js"></script>

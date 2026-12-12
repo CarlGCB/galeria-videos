@@ -24,7 +24,7 @@ function thumb(u, big){
 // Enlace de descarga: solo existe para archivos de Drive (YouTube no permite descargar)
 function dlUrl(u){
   const p = ids(u);
-  return p && p.kind === "drive" ? "https://drive.google.com/uc?export=download&id=" + p.id : "";
+  return p && p.kind === "drive" ? "https://drive.usercontent.google.com/download?id=" + p.id + "&export=download&authuser=0&confirm=t" : "";
 }
 function play(v){
   const src = parse(v.url), st = $("#stage");
@@ -51,3 +51,25 @@ $("#bClose").onclick = closePlayer;
 const coverOf = (v, big) => v.cover || thumb(v.url, big);
 // Imagen grande de la portada: la propia si existe; si no, la carátula o la miniatura
 const bannerOf = v => v.banner || coverOf(v, true);
+
+// ── Descarga directa: se lanza en segundo plano, sin abrir Drive ni salir de la web ──
+let toastTimer = null;
+function toast(msg, ms = 6000){
+  const t = $("#toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+}
+function startDownload(url){
+  const f = document.createElement("iframe");
+  f.style.display = "none"; f.src = url;
+  document.body.append(f);
+  setTimeout(() => f.remove(), 10 * 60 * 1000);
+  toast("Descarga iniciada. Mira la barra de descargas de tu navegador.");
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-dl]");
+  if (!a) return;
+  e.preventDefault();
+  startDownload(a.href);
+});

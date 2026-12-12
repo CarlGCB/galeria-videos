@@ -221,3 +221,9 @@ dialog .prow{justify-content:flex-end; margin-top:18px}
   .stage{position:sticky; top:0; z-index:5}
 }
 .cap small{display:block; margin-top:2px; font-size:.75rem; font-weight:500; color:#d0d0d0}
+
+.toast{
+  position:fixed; z-index:60; left:50%; bottom:84px; transform:translateX(-50%); max-width:min(92vw,460px);
+  padding:12px 20px; border-radius:10px; background:#222; border:1px solid var(--line); box-shadow:0 12px 40px #000a;
+  font-size:.92rem; text-align:center; animation:rise .3s var(--ease) both;
+}

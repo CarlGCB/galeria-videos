@@ -22,7 +22,7 @@ function card(title, sub, open, img, isFolder, i, dl, edit, del){
   const c = h("div", { class:"card" + (isFolder ? " folder" : "") }, art,
     del ? h("button", { class:"x", title:"Borrar", "aria-label":"Borrar", on:{ click:del } }, "✕") : "",
     edit ? h("button", { class:"x ed", title:"Editar o mover", "aria-label":"Editar o mover", on:{ click:edit } }, "✎") : "",
-    dl ? h("a", { class:"dl", href:dl, target:"_blank", rel:"noopener", title:"Descargar", "aria-label":"Descargar " + title }, "↓") : "");
+    dl ? h("a", { class:"dl", href:dl, "data-dl":"", title:"Descargar", "aria-label":"Descargar " + title }, "↓") : "");
   c.style.setProperty("--i", Math.min(i, 14));
   return c;
 }
