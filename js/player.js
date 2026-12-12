@@ -49,3 +49,5 @@ $("#bClose").onclick = closePlayer;
 
 // Portada propia si existe; si no, miniatura de YouTube/Drive
 const coverOf = (v, big) => v.cover || thumb(v.url, big);
+// Imagen grande de la portada: la propia si existe; si no, la carátula o la miniatura
+const bannerOf = v => v.banner || coverOf(v, true);

@@ -47,7 +47,7 @@ let heroI = 0, heroList = [], heroTimer = null;
 function paintHero(i){
   heroI = i;
   const v = heroList[i], hero = $("#hero");
-  hero.style.setProperty("--img", 'url("' + coverOf(v, true) + '")');
+  hero.style.setProperty("--img", 'url("' + bannerOf(v) + '")');
   hero.replaceChildren(
     h("div", { class:"hbg" }),
     h("div", { class:"hin" },
@@ -136,7 +136,7 @@ $("#bHome").onclick = () => {
 // ── Ficha "Más información" ──
 function openInfo(v){
   const du = dlUrl(v.url);
-  $("#iCover").style.background = 'url("' + coverOf(v, true) + '") center/cover, ' + grad(v.title);
+  $("#iCover").style.background = 'url("' + bannerOf(v) + '") center/cover, ' + grad(v.title);
   $("#iTitle").textContent = v.title;
   $("#iDesc").textContent = v.description || "Sin descripción.";
   $("#iWhere").textContent = "Ubicación: " + (v.folder_id ? pathName(byId(v.folder_id)) : "Inicio");
@@ -156,6 +156,7 @@ function openDlg(kind, item){
   $("#dUrl").value = item && isV ? item.url : "";
   $("#dDesc").value = item && isV ? (item.description || "") : "";
   $("#dUrlL").hidden = !isV; $("#dDescL").hidden = !isV; $("#dCovL").hidden = !isV; $("#dCov").value = "";
+  $("#dBanL").hidden = !isV; $("#dBan").value = "";
   const bad = new Set();                       // una carpeta no puede ir dentro de sí misma ni de sus hijas
   if (!isV && item){
     const st = [item.id];
@@ -170,8 +171,8 @@ function openDlg(kind, item){
 }
 $("#dCancel").onclick = () => $("#dlg").close();
 
-async function uploadCover(file){                // reduce la imagen a 640 px para que pese poco
-  const img = await createImageBitmap(file), w = Math.min(640, img.width);
+async function uploadCover(file, max = 640){     // reduce la imagen para que pese poco
+  const img = await createImageBitmap(file), w = Math.min(max, img.width);
   const c = document.createElement("canvas");
   c.width = w; c.height = Math.round(img.height * w / img.width);
   c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
@@ -197,6 +198,8 @@ $("#dform").onsubmit = async e => {
       if (desc || (item && item.description)) row.description = desc || null;   // solo si hay algo que guardar
       const f = $("#dCov").files[0];
       if (f) row.cover = await uploadCover(f);
+      const b = $("#dBan").files[0];
+      if (b) row.banner = await uploadCover(b, 1600);
       res = item ? await sb.from("videos").update(row).eq("id", item.id).select().single()
                  : await sb.from("videos").insert(row).select().single();
     } else {
