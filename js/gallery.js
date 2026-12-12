@@ -1,5 +1,6 @@
 // Galería estilo Netflix: portada, filas horizontales, búsqueda, carpetas, ficha de vídeo y edición.
 let q = "";
+const KIND = { pelicula:"Películas", serie:"Series" };
 
 function grad(s){
   let n = 0;
@@ -14,7 +15,7 @@ function pathName(f){
 const count = f => folders.filter(x => x.parent_id === f.id).length + videos.filter(x => x.folder_id === f.id).length;
 const byName = (a, b) => a.name.localeCompare(b.name);
 
-function card(title, sub, open, img, isFolder, i, dl, edit, del){
+function card(title, sub, open, img, isFolder, i, dl, edit, del, v){
   const art = h("button", { class:"art", "aria-label":title, title:title, on:{ click:open } },
     isFolder && !img ? h("span", { class:"ini" }, title) : "",
     h("span", { class:"cap" }, isFolder ? (img ? title : sub) : title, isFolder && img ? h("small", {}, sub) : ""));
@@ -22,16 +23,18 @@ function card(title, sub, open, img, isFolder, i, dl, edit, del){
   const c = h("div", { class:"card" + (isFolder ? " folder" : "") }, art,
     del ? h("button", { class:"x", title:"Borrar", "aria-label":"Borrar", on:{ click:del } }, "✕") : "",
     edit ? h("button", { class:"x ed", title:"Editar o mover", "aria-label":"Editar o mover", on:{ click:edit } }, "✎") : "",
-    dl ? h("a", { class:"dl", href:dl, "data-dl":"", title:"Descargar", "aria-label":"Descargar " + title }, "↓") : "");
+    dl ? h("a", { class:"dl", href:dl, "data-dl":"", title:"Descargar", "aria-label":"Descargar " + title }, "↓") : "",
+    v ? h("button", { class:"fav" + (favs.has(v.id) ? " on" : ""), "data-id":String(v.id), title:"Mi lista", "aria-label":"Añadir a mi lista",
+      on:{ click:() => toggleFav(v) } }, "♥") : "");
   c.style.setProperty("--i", Math.min(i, 14));
   return c;
 }
 const fCard = (f, i) => card(f.name, count(f) === 1 ? "1 elemento" : count(f) + " elementos", () => go(f.id), f.cover || "", true, i, "",
   me.is_admin && (() => openDlg("folder", f)), me.is_admin && (() => delFolder(f)));
 const vCard = (v, i) => card(v.title, "", () => play(v), coverOf(v), false, i, dlUrl(v.url),
-  me.is_admin && (() => openDlg("video", v)), me.is_admin && (() => delVideo(v)));
+  me.is_admin && (() => openDlg("video", v)), me.is_admin && (() => delVideo(v)), v);
 
-function go(id){ cur = id; q = ""; $("#q").value = ""; render(); }
+function go(id){ cur = id; q = ""; kindFilter = null; $("#q").value = ""; render(); }
 
 function rowSection(title, cards, onTitle){
   const row = h("div", { class:"row" }, ...cards);
@@ -66,14 +69,51 @@ function startHero(){
   if (heroList.length > 1) heroTimer = setInterval(() => paintHero((heroI + 1) % heroList.length), 8000);
 }
 
+function buildRows(){
+  const latest = [...videos].sort((a, b) => b.id - a.id);
+  const roots = folders.filter(f => f.parent_id === null).sort(byName), rows = [];
+  const mine = latest.filter(v => favs.has(v.id));
+  if (mine.length) rows.push(rowSection("Mi lista", mine.map(vCard)));
+  if (latest.length) rows.push(rowSection("Añadido recientemente", latest.slice(0, 12).map(vCard)));
+  if (roots.length) rows.push(rowSection("Carpetas", roots.map(fCard)));
+  roots.forEach(f => {
+    const items = [...folders.filter(x => x.parent_id === f.id).sort(byName).map(fCard),
+                   ...videos.filter(v => v.folder_id === f.id).map(vCard)];
+    if (items.length) rows.push(rowSection(f.name, items, () => go(f.id)));
+  });
+  const loose = videos.filter(v => v.folder_id === null);
+  if (loose.length) rows.push(rowSection("Sin carpeta", loose.map(vCard)));
+  $("#rows").replaceChildren(...rows);
+}
+
+async function toggleFav(v){
+  const on = favs.has(v.id);
+  const { error } = on ? await sb.from("favorites").delete().eq("video_id", v.id).eq("user_id", me.id)
+                       : await sb.from("favorites").insert({ video_id:v.id });
+  if (error) return fail(/favorites|relation/.test(error.message || "") ? "Falta ejecutar setup6.sql en Supabase." : error);
+  if (on) favs.delete(v.id); else favs.add(v.id);
+  document.querySelectorAll('.fav[data-id="' + v.id + '"]').forEach(b => b.classList.toggle("on", !on));
+  paintPlayFav();
+  if (!$("#rows").hidden){                          // en Inicio: se actualiza la fila "Mi lista" sin perder el desplazamiento
+    const sc = [...document.querySelectorAll("#rows .row")].map(r => r.scrollLeft);
+    $("#rows").classList.add("still");
+    buildRows();
+    document.querySelectorAll("#rows .row").forEach((r, i) => { r.scrollLeft = sc[i] || 0; });
+  }
+}
+
 function render(){
-  const term = q.trim().toLowerCase(), home = !term && cur === null;
+  const term = q.trim().toLowerCase(), home = !term && !kindFilter && cur === null;
   $("#bHome").classList.toggle("on", home);
+  $("#bMovies").classList.toggle("on", kindFilter === "pelicula");
+  $("#bSeries").classList.toggle("on", kindFilter === "serie");
 
   const cr = $("#crumbs"); cr.replaceChildren();
   if (term){
     cr.append("Resultados para «" + q.trim() + "» · ",
       h("button", { class:"link", on:{ click:() => { q = ""; $("#q").value = ""; render(); } } }, "Borrar búsqueda"));
+  } else if (kindFilter){
+    cr.append(KIND[kindFilter] + " · ", h("button", { class:"link", on:{ click:() => go(null) } }, "Quitar filtro"));
   } else if (!home){
     cr.append(h("button", { class:"link", on:{ click:() => go(null) } }, "Inicio"));
     const path = [];
@@ -82,7 +122,7 @@ function render(){
   }
 
   const acts = $("#acts"); acts.replaceChildren();
-  if (me.is_admin && !term){
+  if (me.is_admin && !term && !kindFilter){
     acts.append(h("button", { class:"btn", on:{ click:() => openDlg("folder") } }, "+ Nueva carpeta"),
                 h("button", { class:"btn", on:{ click:() => openDlg("video") } }, "+ Añadir vídeo"));
   }
@@ -95,25 +135,14 @@ function render(){
 
   // Inicio: filas horizontales. Dentro de una carpeta o en una búsqueda: cuadrícula.
   $("#rows").hidden = !home;
-  if (home){
-    const roots = folders.filter(f => f.parent_id === null).sort(byName), rows = [];
-    if (latest.length) rows.push(rowSection("Añadido recientemente", latest.slice(0, 12).map(vCard)));
-    if (roots.length) rows.push(rowSection("Carpetas", roots.map(fCard)));
-    roots.forEach(f => {
-      const items = [...folders.filter(x => x.parent_id === f.id).sort(byName).map(fCard),
-                     ...videos.filter(v => v.folder_id === f.id).map(vCard)];
-      if (items.length) rows.push(rowSection(f.name, items, () => go(f.id)));
-    });
-    const loose = videos.filter(v => v.folder_id === null);
-    if (loose.length) rows.push(rowSection("Sin carpeta", loose.map(vCard)));
-    $("#rows").replaceChildren(...rows);
-  }
-  const fs = home ? [] : term ? folders.filter(f => f.name.toLowerCase().includes(term)) : folders.filter(f => f.parent_id === cur);
-  const vs = home ? [] : term ? videos.filter(v => v.title.toLowerCase().includes(term)) : videos.filter(v => v.folder_id === cur);
+  $("#rows").classList.remove("still");
+  if (home) buildRows();
+  const fs = home || kindFilter ? [] : term ? folders.filter(f => f.name.toLowerCase().includes(term)) : folders.filter(f => f.parent_id === cur);
+  const vs = home ? [] : kindFilter ? videos.filter(v => v.kind === kindFilter).sort((a, b) => a.title.localeCompare(b.title)) : term ? videos.filter(v => v.title.toLowerCase().includes(term)) : videos.filter(v => v.folder_id === cur);
   $("#tFolders").hidden = !fs.length; $("#tVids").hidden = !vs.length;
   $("#folders").replaceChildren(...fs.map(fCard));
   $("#vids").replaceChildren(...vs.map(vCard));
-  $("#empty").textContent = term ? "No hay resultados." : home ? "Todavía no hay contenido." : "Esta carpeta está vacía.";
+  $("#empty").textContent = term ? "No hay resultados." : kindFilter ? "Todavía no hay " + KIND[kindFilter].toLowerCase() + "." : home ? "Todavía no hay contenido." : "Esta carpeta está vacía.";
   $("#empty").hidden = home ? videos.length + folders.length > 0 : fs.length + vs.length > 0;
 }
 
@@ -124,7 +153,7 @@ $("#bSearch").onclick = () => {
   if (!b.hidden) $("#q").focus();
   else { q = ""; $("#q").value = ""; render(); }
 };
-$("#q").oninput = () => { q = $("#q").value; if (!$("#app").hidden) render(); };
+$("#q").oninput = () => { q = $("#q").value; if (q.trim()) kindFilter = null; if (!$("#app").hidden) render(); };
 $("#q").onkeydown = e => { if (e.key === "Escape") $("#bSearch").click(); };
 $("#bHome").onclick = () => {
   show("app");
@@ -132,6 +161,14 @@ $("#bHome").onclick = () => {
   go(null);
   scrollTo({ top:0 });
 };
+for (const [id, k] of [["#bMovies", "pelicula"], ["#bSeries", "serie"]]){
+  $(id).onclick = () => {
+    show("app");
+    if (!$("#stage").hidden) closePlayer();
+    cur = null; q = ""; $("#q").value = ""; kindFilter = k;
+    render(); scrollTo({ top:0 });
+  };
+}
 
 // ── Ficha "Más información" ──
 function openInfo(v){
@@ -155,6 +192,7 @@ function openDlg(kind, item){
   $("#dName").value = item ? (isV ? item.title : item.name) : "";
   $("#dUrl").value = item && isV ? item.url : "";
   $("#dDesc").value = item && isV ? (item.description || "") : "";
+  $("#dKind").value = item && isV ? (item.kind || "") : ""; $("#dKindL").hidden = !isV;
   $("#dUrlL").hidden = !isV; $("#dDescL").hidden = !isV; $("#dCovL").hidden = false; $("#dCov").value = "";
   $("#dBanL").hidden = !isV; $("#dBan").value = "";
   const bad = new Set();                       // una carpeta no puede ir dentro de sí misma ni de sus hijas
@@ -196,6 +234,8 @@ $("#dform").onsubmit = async e => {
       const row = { title:name, url, folder_id:parent };
       const desc = $("#dDesc").value.trim();
       if (desc || (item && item.description)) row.description = desc || null;   // solo si hay algo que guardar
+      const kd = $("#dKind").value;
+      if (kd || (item && item.kind)) row.kind = kd || null;
       const f = $("#dCov").files[0];
       if (f) row.cover = await uploadCover(f);
       const b = $("#dBan").files[0];

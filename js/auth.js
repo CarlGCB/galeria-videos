@@ -4,13 +4,21 @@ let mode = "user", wantAdmin = false;
 document.querySelectorAll(".path").forEach(b => b.onclick = () => {
   mode = b.dataset.mode;
   $("#authTitle").textContent = mode === "admin" ? "Administrador" : "Usuario";
-  show("auth"); $("#em").focus();
+  let saved = "";
+  try { saved = localStorage.getItem("login:" + mode) || ""; } catch (err){}
+  $("#em").value = saved; $("#pw").value = ""; $("#rem").checked = !!saved;
+  show("auth"); (saved ? $("#pw") : $("#em")).focus();
 });
 $("#bBackC").onclick = () => show("choose");
 
-$("#bIn").onclick = async () => {
+$("#auth").onsubmit = async e => {            // Enter dentro del formulario = pulsar Entrar
+  e.preventDefault();
   const { error } = await sb.auth.signInWithPassword({ email:toEmail($("#em").value), password:$("#pw").value });
   if (error) return fail(error.message === "Invalid login credentials" ? "Usuario o contraseña incorrectos." : error);
+  try {
+    if ($("#rem").checked) localStorage.setItem("login:" + mode, $("#em").value.trim());
+    else localStorage.removeItem("login:" + mode);
+  } catch (err){}
   $("#pw").value = "";
   wantAdmin = mode === "admin";
   boot();

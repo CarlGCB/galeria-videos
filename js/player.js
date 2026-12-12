@@ -31,6 +31,7 @@ function play(v){
   if (!src) return alert("El enlace de este vídeo no es válido.");
   st.replaceChildren(h("iframe", { src, allow:"autoplay; fullscreen; picture-in-picture", allowFullscreen:true }));
   st.hidden = false; $("#hero").hidden = true; $("#pinfo").hidden = false;
+  playing = v; paintPlayFav();
   clearInterval(heroTimer);
   const g = $("#glow"); g.style.setProperty("--g", 'url("' + coverOf(v) + '")'); g.hidden = false;
   $("#vtitle").textContent = v.title;
@@ -71,3 +72,13 @@ document.addEventListener("click", e => {
   e.preventDefault();
   startDownload(a.href);
 });
+
+// ── Favorito del vídeo que se está viendo ──
+let playing = null;
+function paintPlayFav(){
+  if (!playing) return;
+  const on = favs.has(playing.id), b = $("#bFav");
+  b.textContent = on ? "♥ En mi lista" : "♡ Añadir a mi lista";
+  b.classList.toggle("pri", on);
+}
+$("#bFav").onclick = () => { if (playing) toggleFav(playing); };
