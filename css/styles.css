@@ -205,3 +205,5 @@ dialog input,dialog select{display:block; width:100%; margin-top:6px; padding:11
   background:#ffffff12; border:1px solid var(--line); border-radius:10px}
 dialog option{background:#16161a}
 dialog .prow{justify-content:flex-end; margin-top:18px}
+
+.path b{margin:0}

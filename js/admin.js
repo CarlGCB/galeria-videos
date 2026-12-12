@@ -1,7 +1,9 @@
 // Panel de administración: crear usuarios, cambiar contraseñas y eliminar usuarios.
 async function callAdmin(body){
-  const { data, error } = await sb.functions.invoke("admin-users", { body });
+  const { data, error } = await sb.functions.invoke(ADMIN_FN, { body });
   if (error){
+    if (error.name === "FunctionsFetchError")
+      throw new Error("No se pudo contactar con la función «" + ADMIN_FN + "». Comprueba que existe con ese nombre en Edge Functions y que «Verify JWT» está desactivado.");
     let m = error.message;
     try { m = (await error.context.json()).error || m; } catch (e){}
     throw new Error(m);
