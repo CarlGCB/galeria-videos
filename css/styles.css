@@ -290,3 +290,12 @@ input[type=checkbox]{accent-color:var(--red); width:17px; height:17px; margin:0}
 @keyframes fill{from{width:0}to{width:100%}}
 @media (prefers-reduced-motion:reduce){.seg.on i{width:100%}}
 @media (max-width:700px){.seg{width:38px}}
+
+/* ── Barra de progreso de la portada, en la fila de los botones ── */
+.hbtns{align-items:center}
+.prog{display:flex; align-items:center; gap:12px; width:clamp(150px,17vw,230px); padding:10px 4px; cursor:pointer}
+.track{flex:1; height:8px; border-radius:99px; overflow:hidden; background:#ffffff40; box-shadow:0 0 0 1px #ffffff1f}
+.track i{display:block; height:100%; width:0; border-radius:inherit; background:#fff; animation:fill var(--dur,8s) linear forwards}
+.prog span{min-width:3.2em; font-size:.8rem; font-weight:700; color:#e5e5e5; text-shadow:0 1px 6px #000a}
+@media (prefers-reduced-motion:reduce){.track i{width:100%}}
+@media (max-width:700px){.prog{order:3; flex:1 1 100%; width:auto}}

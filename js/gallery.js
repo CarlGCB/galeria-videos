@@ -50,7 +50,7 @@ const HERO_MS = 8000;                // segundos que dura cada portada antes de 
 let heroI = 0, heroList = [], heroTimer = null;
 function paintHero(i){
   heroI = i;
-  const v = heroList[i], hero = $("#hero");
+  const v = heroList[i], hero = $("#hero"), next = () => { paintHero((i + 1) % heroList.length); startHero(); };
   hero.style.setProperty("--img", 'url("' + bannerOf(v) + '")');
   hero.style.setProperty("--dur", HERO_MS + "ms");
   hero.replaceChildren(
@@ -61,10 +61,11 @@ function paintHero(i){
       h("p", { class:"desc" }, v.description || (v.folder_id ? pathName(byId(v.folder_id)) : "Añadido recientemente")),
       h("div", { class:"hbtns" },
         h("button", { class:"btn play", on:{ click:() => play(v) } }, "▶ Reproducir"),
-        h("button", { class:"btn more", on:{ click:() => openInfo(v) } }, "Más información"))),
-    heroList.length > 1 ? h("div", { class:"dots" }, ...heroList.map((_, j) =>
-      h("button", { class:"seg" + (j < i ? " done" : j === i ? " on" : ""), "aria-label":"Destacado " + (j + 1),
-        on:{ click:() => { paintHero(j); startHero(); } } }, h("i", {})))) : "");
+        // barra de progreso: se llena y, al completarse, pasa a la siguiente película
+        heroList.length > 1 ? h("div", { class:"prog", title:"Pasar a la siguiente", on:{ click:next } },
+          h("div", { class:"track" }, h("i", {})),
+          h("span", {}, (i + 1) + " / " + heroList.length)) : "",
+        h("button", { class:"btn more", on:{ click:() => openInfo(v) } }, "Más información"))));
 }
 function startHero(){
   clearInterval(heroTimer);
