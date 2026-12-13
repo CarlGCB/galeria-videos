@@ -46,11 +46,13 @@ function rowSection(title, cards, onTitle){
 }
 
 // Portada rotativa con los últimos vídeos añadidos
+const HERO_MS = 8000;                // segundos que dura cada portada antes de pasar a la siguiente
 let heroI = 0, heroList = [], heroTimer = null;
 function paintHero(i){
   heroI = i;
   const v = heroList[i], hero = $("#hero");
   hero.style.setProperty("--img", 'url("' + bannerOf(v) + '")');
+  hero.style.setProperty("--dur", HERO_MS + "ms");
   hero.replaceChildren(
     h("div", { class:"hbg" }),
     h("div", { class:"hin" },
@@ -61,12 +63,12 @@ function paintHero(i){
         h("button", { class:"btn play", on:{ click:() => play(v) } }, "▶ Reproducir"),
         h("button", { class:"btn more", on:{ click:() => openInfo(v) } }, "Más información"))),
     heroList.length > 1 ? h("div", { class:"dots" }, ...heroList.map((_, j) =>
-      h("button", { class:"dot" + (j === i ? " on" : ""), "aria-label":"Destacado " + (j + 1),
-        on:{ click:() => { paintHero(j); startHero(); } } }))) : "");
+      h("button", { class:"seg" + (j < i ? " done" : j === i ? " on" : ""), "aria-label":"Destacado " + (j + 1),
+        on:{ click:() => { paintHero(j); startHero(); } } }, h("i", {})))) : "");
 }
 function startHero(){
   clearInterval(heroTimer);
-  if (heroList.length > 1) heroTimer = setInterval(() => paintHero((heroI + 1) % heroList.length), 8000);
+  if (heroList.length > 1) heroTimer = setInterval(() => paintHero((heroI + 1) % heroList.length), HERO_MS);
 }
 
 function buildRows(){

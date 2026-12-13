@@ -276,4 +276,17 @@ input[type=checkbox]{accent-color:var(--red); width:17px; height:17px; margin:0}
 .path:focus-visible .medal{outline:3px solid #fff; outline-offset:8px}
 @media (max-width:700px){.paths{gap:34px}.medal{width:130px}.choose .sub{margin-bottom:40px}}
 @media (max-width:480px){.side small{display:none}}
+
+/* Las tarjetas de acceso (administrador y usuario) no cambian de tamaño al pasar el ratón */
 @media (hover:hover){.gate:hover{transform:none!important}}
+
+/* ── Barras de progreso de la portada: una por película, la activa se va llenando ── */
+.dots{gap:6px}
+.seg{position:relative; width:58px; height:20px; padding:0; border:0; background:none; cursor:pointer}
+.seg::before{content:""; position:absolute; left:0; right:0; top:8px; height:4px; border-radius:99px; background:#ffffff40}
+.seg i{position:absolute; left:0; top:8px; width:0; height:4px; border-radius:99px; background:#fff}
+.seg.done i{width:100%}
+.seg.on i{animation:fill var(--dur,8s) linear forwards}
+@keyframes fill{from{width:0}to{width:100%}}
+@media (prefers-reduced-motion:reduce){.seg.on i{width:100%}}
+@media (max-width:700px){.seg{width:38px}}
